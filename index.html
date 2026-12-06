@@ -528,8 +528,66 @@
         function getActivePlaylist() {
             return state.allTracks.filter(t => state.selectedIds.includes(t.id));
         }
+
+        // 핵심 DOM 요소 참조
+        const audio = document.getElementById('audioPlayer');
+        const trackCounter = document.getElementById('trackCounter');
+        const songTitleDisplay = document.getElementById('songTitleDisplay');
+        const creatorDisplay = document.getElementById('creatorDisplay');
+        const artTagText = document.getElementById('artTagText');
+        const albumArtBox = document.getElementById('albumArtBox');
+        const progressBarContainer = document.getElementById('progressBarContainer');
+        const progressFill = document.getElementById('progressFill');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const lcdPlayStatusIcon = document.getElementById('lcdPlayStatusIcon');
+        const centerPlayIcon = document.getElementById('centerPlayIcon');
+        const lcdModeBadge = document.getElementById('lcdModeBadge');
+        const viewPlayer = document.getElementById('viewPlayer');
+        const viewPlaylist = document.getElementById('viewPlaylist');
+        const volumeOverlay = document.getElementById('volumeOverlay');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumePercentText = document.getElementById('volumePercentText');
+
+        // 클릭휠 및 볼륨 이벤트 바인딩
+        document.getElementById('btnMenu').addEventListener('click', () => togglePlaylistView());
+        document.getElementById('btnPrev').addEventListener('click', () => loadTrack(state.currentIndex - 1, true));
+        document.getElementById('btnNext').addEventListener('click', () => loadTrack(state.currentIndex + 1, true));
+        document.getElementById('btnVol').addEventListener('click', () => toggleVolumeOverlay());
+        document.getElementById('btnPlayPause').addEventListener('click', () => togglePlayPause());
+
+        volumeSlider.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            audio.volume = val;
+            volumePercentText.textContent = `${Math.round(val * 100)}%`;
+        });
+
+        function togglePlaylistView(forceState) {
+            const nextOpen = typeof forceState === 'boolean' ? forceState : (state.viewMode !== 'playlist');
+            state.viewMode = nextOpen ? 'playlist' : 'player';
+            if (nextOpen) {
+                viewPlayer.classList.add('hidden');
+                viewPlaylist.classList.remove('hidden');
+                lcdModeBadge.textContent = 'LIST';
+                renderTrackList();
+            } else {
+                viewPlaylist.classList.add('hidden');
+                viewPlayer.classList.remove('hidden');
+                lcdModeBadge.textContent = 'NOW';
+            }
+        }
+
+        function toggleVolumeOverlay(forceState) {
+            const nextOpen = typeof forceState === 'boolean' ? forceState : volumeOverlay.classList.contains('hidden');
+            if (nextOpen) {
+                volumeOverlay.classList.remove('hidden');
+            } else {
+                volumeOverlay.classList.add('hidden');
+            }
+        }
+
         // 초기 실행
         window.addEventListener('DOMContentLoaded', () => {
+            audio.volume = 0.85;
             applyTheme(state.theme);
             loadCachedConfigAndTracks();
             renderTrackList();
@@ -1135,8 +1193,8 @@
                             duration: item.duration || 0
                         }));
 
-                        if (!hadCustomSelection) {
-                            // 최초 로드 시 드라이브의 모든 음원을 기본으로 플레이리스트에 자동 추가
+                        if (!hadCustomSelection || (state.selectedIds.length === 0 && state.allTracks.length > 0)) {
+                            // 최초 로드 시 또는 선택 목록이 비어있을 경우 전체 음원을 기본으로 자동 추가
                             state.selectedIds = state.allTracks.map(t => t.id);
                         } else {
                             // 기존 사용자 선택 유지 + 새로 추가된 음원은 자동 포함, 삭제된 음원은 정리
