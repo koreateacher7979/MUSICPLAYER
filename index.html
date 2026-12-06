@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title id="pageTitle">뮤직 스튜디오 플레이어</title>
+    <title id="pageTitle">가치있는 미래교육 뮤직 플레이어</title>
     <meta name="theme-color" content="#141416">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -36,7 +36,7 @@
             --accent-glow: rgba(255, 59, 48, 0.35);
         }
 
-        /* 라이트 모드 디자인 토큰 (실버 메탈릭 MP3 감성) */
+        /* 라이트 모드 디자인 토큰 */
         body.light-mode {
             --bg-gradient: radial-gradient(circle at 50% 20%, #f1f5f9 0%, #cbd5e1 100%);
             --text-primary: #111827;
@@ -70,7 +70,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
+            gap: 10px;
             overflow-x: hidden;
             transition: background 0.3s ease, color 0.3s ease;
         }
@@ -79,403 +80,277 @@
             font-family: 'JetBrains Mono', monospace;
         }
 
-        /* 전광판 LED 티커 애니메이션 */
-        .ticker-wrap {
-            width: 100%;
-            max-width: 380px;
-            background: #0b0d10;
-            border: 1px solid #2a2e37;
-            border-radius: 12px;
-            padding: 6px 10px;
-            overflow: hidden;
-            white-space: nowrap;
-            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .ticker-track {
-            display: inline-block;
-            white-space: nowrap;
-            padding-left: 100%;
-            animation: ledTicker 16s linear infinite;
-        }
-
-        .ticker-wrap:hover .ticker-track {
-            animation-play-state: paused;
-        }
-
-        @keyframes ledTicker {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-100%); }
-        }
-
-        /* MP3 플레이어 본체 섀시 */
+        /* MP3 하드웨어 바디 스타일 */
         .mp3-chassis {
             background: var(--chassis-bg);
-            border: 1.5px solid var(--chassis-border);
             box-shadow: var(--chassis-shadow);
-            border-radius: 38px;
-            width: 100%;
-            max-width: 380px;
-            padding: 16px 18px 22px 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            position: relative;
-            transition: all 0.3s ease;
+            border: 1px solid var(--chassis-border);
+            transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
         }
 
-        /* 상단 유리 베젤 & LCD 디스플레이 (라이트/다크 모두 선명한 고대비 LCD 유지) */
-        .glass-bezel {
-            background: #0a0b0d;
-            border-radius: 22px;
-            padding: 10px;
-            border: 1px solid #2c2f37;
-            box-shadow: inset 0 2px 10px rgba(0,0,0,0.9);
+        /* 상단 유리 베젤 LCD 화면 */
+        .lcd-bezel {
+            background: #08090b;
+            box-shadow:
+                inset 0 2px 10px rgba(0, 0, 0, 0.95),
+                0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 2px solid #121316;
             position: relative;
             overflow: hidden;
         }
 
-        .glass-bezel::after {
+        /* 유리 대각선 반사광 효과 */
+        .lcd-bezel::after {
             content: '';
             position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(115deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 42%, transparent 43%);
+            top: -40%;
+            left: -20%;
+            width: 85%;
+            height: 180%;
+            background: linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 45%, transparent 46%);
             pointer-events: none;
-        }
-
-        .lcd-screen {
-            background: linear-gradient(180deg, #161920 0%, #0f1116 100%);
-            border-radius: 14px;
-            height: 285px;
-            padding: 12px 14px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.05);
-            color: #f4f4f6;
-        }
-
-        /* 진행 바 커스텀 */
-        .progress-track {
-            width: 100%;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.25);
-            border-radius: 999px;
-            position: relative;
-            cursor: pointer;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--accent-red);
-            border-radius: 999px;
-            width: 0%;
-            position: relative;
-            transition: width 0.1s linear;
-        }
-
-        .progress-thumb {
-            width: 11px;
-            height: 11px;
-            background: #ffffff;
-            border: 2px solid var(--accent-red);
-            border-radius: 50%;
-            position: absolute;
-            right: -5px;
-            top: 50%;
-            transform: translateY(-50%);
-            box-shadow: 0 0 8px var(--accent-glow);
+            z-index: 20;
         }
 
         /* 하단 원형 클릭휠 */
-        .click-wheel-outer {
-            width: 214px;
-            height: 214px;
-            border-radius: 50%;
-            margin: 0 auto;
+        .click-wheel {
             background: var(--wheel-bg);
+            color: var(--wheel-text);
+            box-shadow:
+                0 10px 25px rgba(0, 0, 0, 0.45),
+                inset 0 2px 3px rgba(255, 255, 255, 0.15),
+                inset 0 -4px 8px rgba(0, 0, 0, 0.5);
             border: 2px solid var(--wheel-border);
-            box-shadow: 
-                0 10px 20px rgba(0, 0, 0, 0.35),
-                inset 0 2px 3px rgba(255, 255, 255, 0.12),
-                inset 0 -4px 8px rgba(0, 0, 0, 0.35);
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             transition: all 0.3s ease;
         }
 
-        .wheel-btn {
-            position: absolute;
-            color: var(--wheel-text);
-            font-weight: 700;
-            font-size: 14px;
-            letter-spacing: 0.05em;
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            transition: all 0.15s ease;
-        }
-
-        .wheel-btn:active {
-            transform: scale(0.9);
-            background: rgba(128, 128, 128, 0.15);
-        }
-
-        .wheel-top { top: 8px; left: 50%; transform: translateX(-50%); }
-        .wheel-top:active { transform: translateX(-50%) scale(0.92); }
-
-        .wheel-bottom { bottom: 8px; left: 50%; transform: translateX(-50%); }
-        .wheel-bottom:active { transform: translateX(-50%) scale(0.92); }
-
-        .wheel-left { left: 10px; top: 50%; transform: translateY(-50%); }
-        .wheel-left:active { transform: translateY(-50%) scale(0.92); }
-
-        .wheel-right { right: 10px; top: 50%; transform: translateY(-50%); }
-        .wheel-right:active { transform: translateY(-50%) scale(0.92); }
-
-        /* 중앙 재생/일시정지 버튼 */
-        .center-play-btn {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
+        .wheel-center-btn {
             background: var(--center-btn-bg);
+            color: var(--wheel-text);
+            box-shadow:
+                0 4px 12px rgba(0, 0, 0, 0.45),
+                inset 0 1px 2px rgba(255, 255, 255, 0.25);
             border: 2px solid var(--center-btn-border);
-            box-shadow: 
-                0 6px 14px rgba(0, 0, 0, 0.4),
-                inset 0 1.5px 2px rgba(255, 255, 255, 0.25);
-            color: var(--text-primary);
-            font-size: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.12s ease;
-            z-index: 5;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
         }
 
-        .center-play-btn:active {
+        .wheel-center-btn:active {
             transform: scale(0.94);
         }
 
-        /* 마퀴(흐르는 제목) 애니메이션 */
-        .marquee-wrap {
-            overflow: hidden;
-            white-space: nowrap;
-            width: 100%;
+        .wheel-action:active {
+            transform: scale(0.9);
+            color: #ff3b30;
         }
 
-        .marquee-text {
+        /* 전광판(Marquee) 애니메이션 */
+        @keyframes tickerMarquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .notice-marquee {
             display: inline-block;
-            padding-right: 24px;
+            white-space: nowrap;
+            animation: tickerMarquee 16s linear infinite;
+        }
+        .notice-marquee:hover {
+            animation-play-state: paused;
         }
 
-        .marquee-active {
-            animation: marqueeScroll 11s linear infinite;
-        }
-
-        @keyframes marqueeScroll {
+        /* 곡 제목 흐르기 애니메이션 */
+        @keyframes titleMarquee {
             0% { transform: translateX(0%); }
-            20% { transform: translateX(0%); }
-            100% { transform: translateX(-50%); }
+            15% { transform: translateX(0%); }
+            85% { transform: translateX(-45%); }
+            100% { transform: translateX(0%); }
+        }
+        .marquee-active {
+            display: inline-block;
+            white-space: nowrap;
+            animation: titleMarquee 9s ease-in-out infinite;
         }
 
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.35); }
-            50% { box-shadow: 0 0 26px rgba(236, 72, 153, 0.55); }
+        /* 커스텀 스크롤바 */
+        .lcd-scroll::-webkit-scrollbar {
+            width: 3px;
         }
-
-        .playing-art {
-            animation: pulseGlow 3s ease-in-out infinite;
+        .lcd-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
         }
-
-        .lcd-scroll::-webkit-scrollbar { width: 3px; }
-        .lcd-scroll::-webkit-scrollbar-track { background: transparent; }
-        .lcd-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 3px; }
+        .lcd-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 9999px;
+        }
     </style>
 </head>
-<body class="px-4 py-2.5">
+<body class="px-4 py-3">
 
-    <!-- 최상단 개발자 명시 및 라이트/다크 모드 전환 바 -->
-    <header class="w-full max-w-[380px] flex items-center justify-between gap-2 pt-0.5 pb-1.5">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-sm backdrop-blur-md" style="background: var(--card-surface); border-color: var(--card-border);">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-            <p class="text-[11px] sm:text-xs font-semibold tracking-tight truncate">
-                개발자:가치있는 미래교육 연구소 대표 김병찬
-            </p>
+    <!-- 최상단 개발자 크레딧 & 라이트/다크 모드 스위치 -->
+    <header class="w-full max-w-[380px] flex flex-col items-center gap-2">
+        <div class="w-full flex items-center justify-between gap-2">
+            <div class="px-3 py-1.5 rounded-full border backdrop-blur-md shadow-md flex items-center gap-2" style="background: var(--card-surface); border-color: var(--card-border);">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span class="text-[11px] font-semibold tracking-tight truncate">
+                    개발자:가치있는 미래교육 연구소 대표 김병찬
+                </span>
+            </div>
+
+            <!-- 라이트/다크 모드 전환 버튼 -->
+            <button id="themeToggleBtn" onclick="toggleTheme()" class="w-8 h-8 rounded-full border flex items-center justify-center shadow-md transition active:scale-90 shrink-0" style="background: var(--card-surface); border-color: var(--card-border);" title="테마 전환 (라이트/다크)">
+                <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-xs"></i>
+            </button>
         </div>
 
-        <!-- 라이트 / 다크 모드 토글 버튼 -->
-        <button id="themeToggleBtn" onclick="toggleTheme()" class="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition active:scale-90 shadow-sm" style="background: var(--card-surface); border-color: var(--card-border);" title="라이트 / 다크 모드 전환">
-            <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-xs"></i>
-        </button>
-    </header>
-
-    <!-- 앱 타이틀 및 실시간 공지 전광판 영역 (구글 시트 '설정' B2, C2 연동) -->
-    <section class="w-full max-w-[380px] flex flex-col items-center gap-1.5 mb-2">
-        <h1 id="appMainTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-center">
+        <!-- 동적 반영 앱 타이틀 -->
+        <h1 id="appMainTitle" class="text-base font-bold tracking-tight text-center px-2">
             가치있는 미래교육 뮤직 플레이어
         </h1>
 
-        <!-- 실시간 전광판 (설정 C2셀 데이터 반영) -->
-        <div class="ticker-wrap" title="실시간 안내 전광판">
-            <span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 font-lcd text-[10px] font-bold shrink-0">
-                NOTICE
-            </span>
-            <div class="overflow-hidden flex-1">
-                <div id="marqueeNoticeText" class="ticker-track font-lcd text-xs text-amber-300 font-medium tracking-wide">
+        <!-- 실시간 전광판 공지 바 -->
+        <div class="w-full px-3 py-1.5 rounded-xl bg-black/85 border border-amber-500/30 shadow-inner flex items-center gap-2 overflow-hidden">
+            <span class="px-1.5 py-0.5 rounded bg-rose-600/90 text-[9px] font-lcd font-bold text-white tracking-wider shrink-0">NOTICE</span>
+            <div class="flex-1 overflow-hidden relative h-4 flex items-center">
+                <p id="noticeTickerText" class="notice-marquee text-xs font-lcd text-amber-300 font-medium">
                     환영합니다! 최신 음원 데이터와 실시간으로 동기화되고 있습니다.
-                </div>
+                </p>
             </div>
         </div>
-    </section>
+    </header>
 
-    <!-- 메인 MP3 플레이어 하드웨어 UI -->
-    <main class="w-full flex flex-col items-center justify-center my-auto">
-        <div class="mp3-chassis">
-            
-            <!-- 상단 LCD 디스플레이 베젤 -->
-            <div class="glass-bezel">
-                <div class="lcd-screen">
-                    
-                    <!-- LCD 상태 표시줄 -->
-                    <div class="flex items-center justify-between text-xs font-lcd text-gray-300 border-b border-white/10 pb-1.5">
-                        <div class="flex items-center gap-1.5">
-                            <span id="lcdModeBadge" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] text-sky-300 font-semibold">NOW</span>
-                            <span id="trackCounter" class="tracking-wider font-bold text-white">0001/0001</span>
+    <!-- 메인 휴대용 MP3 플레이어 본체 -->
+    <main class="w-full max-w-[360px] flex flex-col items-center">
+        <div class="mp3-chassis w-full rounded-[38px] p-5 sm:p-6 flex flex-col gap-5 relative">
+
+            <!-- 상단 LCD 디스플레이 영역 -->
+            <div class="lcd-bezel w-full aspect-[4/4.2] rounded-[22px] p-3.5 flex flex-col justify-between text-white">
+
+                <!-- LCD 상태바 (연결상태, 트랙번호 0000/0000, 배터리 아이콘) -->
+                <div class="flex items-center justify-between text-xs font-lcd tracking-wider text-gray-200 z-10">
+                    <span id="lcdModeBadge" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-sans font-medium text-sky-300">NOW</span>
+                    <span id="trackCounter" class="font-bold text-sm tracking-widest">0000/0000</span>
+                    <div class="flex items-center gap-1" title="스트리밍 준비 완료">
+                        <div class="w-6 h-3 border border-gray-300 rounded-[2px] p-[1.5px] flex items-center gap-[1.5px]">
+                            <div class="h-full w-1/3 bg-white"></div>
+                            <div class="h-full w-1/3 bg-white"></div>
+                            <div class="h-full w-1/3 bg-white"></div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span id="syncIndicator" class="text-[10px] text-emerald-400 hidden">
-                                <i class="fa-solid fa-cloud-arrow-up fa-bounce"></i> SYNC
-                            </span>
-                            <!-- 배터리 아이콘 -->
-                            <div class="flex items-center" title="Audio Engine Ready">
-                                <div class="w-6 h-3 border border-gray-300 rounded-[2px] p-[1.5px] flex gap-[1.5px]">
-                                    <div class="w-1/3 h-full bg-white"></div>
-                                    <div class="w-1/3 h-full bg-white"></div>
-                                    <div class="w-1/3 h-full bg-white"></div>
-                                </div>
-                                <div class="w-[2px] h-1.5 bg-gray-300 rounded-r-[1px]"></div>
-                            </div>
-                        </div>
+                        <div class="w-[2px] h-1.5 bg-gray-300 rounded-r-[1px]"></div>
                     </div>
-
-                    <!-- 뷰 1: 메인 플레이어 화면 -->
-                    <div id="viewPlayer" class="flex-1 flex flex-col justify-between pt-2">
-                        <!-- 중앙 앨범 커버 아트 -->
-                        <div class="relative mx-auto my-auto">
-                            <div id="albumArtBox" class="w-28 h-28 rounded-xl overflow-hidden border border-white/20 shadow-lg relative flex items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500">
-                                <canvas id="visualizerCanvas" width="112" height="112" class="absolute inset-0 w-full h-full opacity-90"></canvas>
-                                <div class="relative z-10 text-center p-2 pointer-events-none">
-                                    <i id="artCenterIcon" class="fa-solid fa-compact-disc text-3xl text-white/90 drop-shadow"></i>
-                                    <p id="artTagText" class="text-[9px] font-lcd uppercase tracking-widest text-white/90 mt-1 bg-black/40 px-1.5 py-0.5 rounded">MUSIC STUDIO</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 진행 바 -->
-                        <div class="mt-2">
-                            <div id="progressBarContainer" class="progress-track">
-                                <div id="progressFill" class="progress-fill">
-                                    <div class="progress-thumb"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 곡 제목 / 제작자 / 재생 시간 -->
-                        <div class="mt-2">
-                            <div class="marquee-wrap">
-                                <div id="songTitleDisplay" class="marquee-text font-lcd text-[15px] font-bold text-white tracking-tight">
-                                    음원을 선택하거나 재생하세요
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-between mt-1">
-                                <div class="flex items-center gap-2 text-xs font-lcd text-gray-200">
-                                    <i id="statusPlayIcon" class="fa-solid fa-play text-[11px] text-white"></i>
-                                    <span id="timeDisplay" class="tracking-wide font-semibold">0:00/0:00</span>
-                                </div>
-                                <!-- 제작자명 표시 영역 -->
-                                <span id="creatorDisplay" class="text-[11px] text-sky-300 font-medium truncate max-w-[140px]">
-                                    <i class="fa-solid fa-user-pen text-[9px] mr-1"></i>제작자 미지정
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 뷰 2: 플레이리스트 메뉴 화면 ('M' 버튼으로 전환) -->
-                    <div id="viewPlaylist" class="hidden flex-1 flex flex-col pt-1.5 overflow-hidden">
-                        <div class="flex items-center justify-between text-[11px] text-gray-400 pb-1 border-b border-white/10">
-                            <span>플레이리스트 (<span id="listTotalCount">0</span>곡)</span>
-                            <span class="text-[10px] text-gray-400">터치하여 즉시 재생</span>
-                        </div>
-                        <div id="trackListContainer" class="flex-1 overflow-y-auto lcd-scroll divide-y divide-white/5 mt-1 pr-1">
-                            <!-- 트랙 목록 동적 렌더링 -->
-                        </div>
-                    </div>
-
-                    <!-- 뷰 3: 볼륨 오버레이 ('VOL' 버튼 터치 시 표시) -->
-                    <div id="volumeOverlay" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm z-20 flex flex-col items-center justify-center p-5">
-                        <i class="fa-solid fa-volume-high text-2xl text-sky-400 mb-2"></i>
-                        <p class="text-xs font-lcd text-gray-300 mb-3">MASTER VOLUME : <span id="volPercentText" class="text-white font-bold">85%</span></p>
-                        <input id="volumeSlider" type="range" min="0" max="100" value="85" class="w-full accent-red-500 cursor-pointer h-2 bg-gray-700 rounded-lg">
-                        <button onclick="toggleVolumeOverlay(false)" class="mt-4 px-4 py-1 rounded-full bg-white/10 text-xs text-gray-200 hover:bg-white/20">
-                            닫기
-                        </button>
-                    </div>
-
                 </div>
+
+                <!-- 뷰 1: 기본 음악 재생 화면 -->
+                <div id="viewPlayer" class="flex-1 flex flex-col justify-between pt-2 pb-0.5 z-10">
+                    <!-- 중앙 앨범 커버 & 실시간 이퀄라이저 -->
+                    <div class="flex-1 flex items-center justify-center my-1">
+                        <div id="albumArtBox" class="w-28 h-28 rounded-xl overflow-hidden border border-white/20 shadow-lg relative flex items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500">
+                            <!-- 오디오 파형 캔버스 -->
+                            <canvas id="visualizerCanvas" class="absolute inset-0 w-full h-full opacity-45"></canvas>
+                            <!-- 디스크 그래픽 -->
+                            <div class="relative z-10 flex flex-col items-center text-center px-2">
+                                <div id="discIconWrapper" class="w-11 h-11 rounded-full bg-black/40 backdrop-blur-sm border border-white/30 flex items-center justify-center mb-1">
+                                    <i class="fa-solid fa-compact-disc text-xl text-white"></i>
+                                </div>
+                                <span id="artTagText" class="text-[9px] font-lcd uppercase tracking-widest px-1.5 py-0.5 rounded bg-black/50 text-white/90">EMPTY</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 하단 진행바 + 곡 제목 + 재생시간 + 제작자명 -->
+                    <div class="space-y-1.5">
+                        <!-- 빨간색 탐색 프로그레스 바 -->
+                        <div id="progressBarContainer" class="w-full h-3 flex items-center cursor-pointer group">
+                            <div class="w-full h-[3px] bg-white/25 rounded-full relative">
+                                <div id="progressFill" class="h-full bg-[#ff3b30] rounded-full relative" style="width: 0%;">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-white border-2 border-[#ff3b30] shadow-[0_0_8px_#ff3b30] absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 곡 제목 텍스트 -->
+                        <div class="w-full overflow-hidden">
+                            <p id="songTitleDisplay" class="font-lcd text-sm font-medium text-white tracking-tight">
+                                등록된 음원이 없습니다
+                            </p>
+                        </div>
+
+                        <!-- 재생 상태 아이콘 + 시간 + 제작자 표시 -->
+                        <div class="flex items-center justify-between text-xs font-lcd text-gray-300">
+                            <div class="flex items-center gap-1.5">
+                                <i id="lcdPlayStatusIcon" class="fa-solid fa-pause text-[11px] text-gray-400"></i>
+                                <span id="timeDisplay" class="tracking-tight">0:00/0:00</span>
+                            </div>
+                            <span id="creatorDisplay" class="text-[10px] font-sans text-sky-300 truncate max-w-[140px]">
+                                <i class="fa-solid fa-folder-open text-[9px] mr-1"></i>폴더 비어있음
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 뷰 2: 플레이리스트 메뉴 화면 ('M' 버튼 또는 하단 '플레이리스트' 버튼으로 전환) -->
+                <div id="viewPlaylist" class="hidden flex-1 flex flex-col pt-1.5 overflow-hidden z-10">
+                    <div class="flex items-center justify-between text-[11px] text-gray-300 pb-1.5 border-b border-white/10">
+                        <span class="font-semibold text-sky-300"><i class="fa-solid fa-list-ul mr-1"></i>플레이리스트 (<span id="listTotalCount">0</span>곡)</span>
+                        <button onclick="togglePlaylistView(false)" class="text-[10px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white">플레이어 복귀</button>
+                    </div>
+                    <div id="trackListContainer" class="flex-1 overflow-y-auto lcd-scroll divide-y divide-white/5 mt-1 pr-1">
+                        <!-- 트랙 목록 동적 렌더링 -->
+                    </div>
+                </div>
+
+                <!-- 뷰 3: 볼륨 오버레이 ('VOL' 버튼 터치 시 표시) -->
+                <div id="volumeOverlay" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-5 gap-3">
+                    <i class="fa-solid fa-volume-high text-2xl text-rose-500"></i>
+                    <p class="font-lcd text-xs text-gray-300">MASTER VOLUME</p>
+                    <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" class="w-4/5 accent-[#ff3b30] cursor-pointer">
+                    <span id="volumePercentText" class="font-lcd text-sm font-bold text-white">85%</span>
+                    <button onclick="toggleVolumeOverlay(false)" class="mt-1 px-3 py-1 rounded-full bg-white/10 text-[11px] text-gray-200 hover:bg-white/20">확인</button>
+                </div>
+
             </div>
 
             <!-- 하단 원형 클릭휠 컨트롤러 -->
-            <div class="py-0.5">
-                <div class="click-wheel-outer">
-                    <button id="btnMenu" class="wheel-btn wheel-top font-lcd" title="플레이리스트 / 플레이어 전환">
+            <div class="flex items-center justify-center py-0.5">
+                <div class="click-wheel w-48 h-48 rounded-full relative flex items-center justify-center">
+                    <!-- 상단: M (플레이리스트 전환) -->
+                    <button id="btnMenu" class="wheel-action absolute top-3.5 left-1/2 -translate-x-1/2 w-12 h-9 flex items-center justify-center font-lcd font-bold text-sm tracking-wider" title="플레이리스트 열기/닫기">
                         M
                     </button>
-                    <button id="btnPrev" class="wheel-btn wheel-left" title="이전 곡">
-                        <i class="fa-solid fa-backward-step text-base"></i>
+
+                    <!-- 좌측: 이전 곡 -->
+                    <button id="btnPrev" class="wheel-action absolute left-3.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-base" title="이전 곡">
+                        <i class="fa-solid fa-backward-step"></i>
                     </button>
-                    <button id="btnNext" class="wheel-btn wheel-right" title="다음 곡">
-                        <i class="fa-solid fa-forward-step text-base"></i>
+
+                    <!-- 우측: 다음 곡 -->
+                    <button id="btnNext" class="wheel-action absolute right-3.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-base" title="다음 곡">
+                        <i class="fa-solid fa-forward-step"></i>
                     </button>
-                    <button id="btnVol" class="wheel-btn wheel-bottom font-lcd text-xs" title="볼륨 조절">
+
+                    <!-- 하단: VOL (볼륨 조절) -->
+                    <button id="btnVol" class="wheel-action absolute bottom-3.5 left-1/2 -translate-x-1/2 w-12 h-9 flex items-center justify-center font-lcd font-bold text-xs tracking-wider" title="음량 조절">
                         VOL
                     </button>
-                    <button id="btnPlayPause" class="center-play-btn" title="재생 / 일시정지">
-                        <i id="centerIcon" class="fa-solid fa-play ml-0.5"></i>
+
+                    <!-- 중앙: 재생 / 일시정지 원형 버튼 -->
+                    <button id="btnPlayPause" class="wheel-center-btn w-20 h-20 rounded-full flex items-center justify-center text-xl" title="재생 / 일시정지">
+                        <i id="centerPlayIcon" class="fa-solid fa-play ml-0.5"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- 하단 액션 바: 관련 사이트 이동 버튼 + 비밀번호 인증 기반 음원 업로드 버튼 -->
-            <!-- 하단 액션 바: 관련 사이트 이동 버튼 + 인증 후 노출되는 음원 업로드 버튼 -->
+            <!-- 하단 액션 바: 플레이리스트 + 관련 사이트 + 인증 후 노출되는 음원 업로드 버튼 -->
             <div class="flex flex-col gap-2 pt-1.5 border-t border-gray-500/20">
-                <div class="flex items-center justify-between gap-2">
-                    <!-- 관련 사이트 이동 버튼 -->
-                    <button onclick="openSitesModal()" class="flex-1 py-2.5 px-3 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 shadow-sm" style="background: var(--card-surface); border-color: var(--card-border);">
-                        <i class="fa-solid fa-compass text-sky-400"></i>
-                        <span>관련 사이트</span>
+                <div class="flex items-center justify-between gap-1.5">
+                    <!-- 플레이리스트 바로보기 버튼 -->
+                    <button id="toggleListBtn" onclick="togglePlaylistView()" class="flex-1 py-2.5 px-2.5 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 shadow-sm" style="background: var(--card-surface); border-color: var(--card-border);">
+                        <i class="fa-solid fa-list-ul text-emerald-400"></i>
+                        <span>플레이리스트 (<span id="btnTrackCount">0</span>)</span>
                     </button>
 
-                    <!-- 음원 업로드 버튼 (설정 비밀번호 인증 완료 전까지는 완전히 숨김) -->
-                    <button id="realUploadBtn" onclick="openUploadModal()" class="hidden flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white text-xs font-bold shadow-lg flex items-center justify-center gap-1.5 transition active:scale-95">
-                        <i class="fa-solid fa-cloud-arrow-up"></i>
-                        <span>음원 업로드</span>
+                    <!-- 관련 사이트 이동 버튼 -->
+                    <button onclick="openSitesModal()" class="py-2.5 px-3 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 shadow-sm shrink-0" style="background: var(--card-surface); border-color: var(--card-border);">
+                        <i class="fa-solid fa-compass text-sky-400"></i>
+                        <span>관련 사이트</span>
                     </button>
 
                     <!-- 관리자 잠금 해제 아이콘 버튼 -->
@@ -488,13 +363,19 @@
                         <i class="fa-solid fa-rotate text-xs opacity-75"></i>
                     </button>
                 </div>
+
+                <!-- 음원 업로드 버튼 (설정 비밀번호 인증 완료 전까지는 완전히 숨김) -->
+                <button id="realUploadBtn" onclick="openUploadModal()" class="hidden w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white text-xs font-bold shadow-lg flex items-center justify-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>새 음원 업로드</span>
+                </button>
             </div>
 
         </div>
     </main>
 
     <!-- 하단 안내 문구 -->
-    <footer class="w-full max-w-[380px] text-center pb-1 pt-1.5">
+    <footer class="w-full max-w-[380px] text-center pb-1 pt-1">
         <p class="text-[11px] opacity-60">
             M: 목록전환 · 중앙: 재생/일시정지 · VOL: 음량 · 앱 내 즉시 스트리밍
         </p>
@@ -528,7 +409,7 @@
         </div>
     </div>
 
-    <!-- 모달 2: 음원 업로드 모달 (제작자명 입력 및 파일명 자동 반영) -->
+    <!-- 모달 2: 음원 업로드 모달 -->
     <div id="uploadModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="border rounded-3xl w-full max-w-sm p-5 shadow-2xl" style="background: var(--modal-bg); border-color: var(--card-border);">
             <div class="flex items-center justify-between pb-3 border-b border-gray-500/20">
@@ -618,30 +499,7 @@
          * ============================================================================
          */
 
-        // 배포된 백엔드 웹앱 주소를 아래 한 줄에만 입력해 두면 모든 사용자 기기에서 자동 연결됩니다.
         const DEFAULT_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbzvlvlclbdfr3EpBTGAi-JuaCy94VI4lwQQbwPtZVjfBeTv6gY2eK9H0pGfc--nAz89/exec';
-
-        // 내장 기본 샘플 트랙
-        const DEFAULT_TRACKS = [
-            {
-                id: 'demo-1',
-                title: '미래교육의 아침 (Studio Synth)',
-                creator: '김병찬 대표',
-                tag: '#AMBIENT',
-                duration: 45,
-                isSynthDemo: true,
-                preset: 'ambient'
-            },
-            {
-                id: 'demo-2',
-                title: 'City Pop Breeze',
-                creator: '가치있는 미래교육 연구소',
-                tag: '#CITYPOP',
-                duration: 40,
-                isSynthDemo: true,
-                preset: 'citypop'
-            }
-        ];
 
         // 애플리케이션 전역 상태
         let state = {
@@ -649,70 +507,48 @@
             currentIndex: 0,
             isPlaying: false,
             viewMode: 'player',
-            // 백엔드 연동 URL (코드 내 기본값 사용)
             gasUrl: DEFAULT_ENDPOINT_URL.startsWith('http') ? DEFAULT_ENDPOINT_URL : '',
-            // 환경 설정 데이터 (비밀번호, 타이틀, 전광판메시지 - 저장경로는 서버가 D2에서 직접 실시간 참조)
             config: {
                 password: '',
                 title: '가치있는 미래교육 뮤직 플레이어',
                 notice: '환영합니다! 최신 음원 데이터와 실시간으로 동기화되고 있습니다.'
             },
-            // 관련 사이트 목록 데이터
             sites: [],
             isUnlocked: false,
             theme: localStorage.getItem('studio_mp3_theme') || 'dark',
-            audioCache: new Map(),
-            synthInterval: null,
-            synthStartTime: 0,
-            synthElapsed: 0
+            audioCache: new Map()
         };
 
         // DOM 요소 참조
         const audio = document.getElementById('audioPlayer');
+        const trackCounter = document.getElementById('trackCounter');
+        const songTitleDisplay = document.getElementById('songTitleDisplay');
+        const creatorDisplay = document.getElementById('creatorDisplay');
+        const artTagText = document.getElementById('artTagText');
+        const albumArtBox = document.getElementById('albumArtBox');
+        const progressFill = document.getElementById('progressFill');
+        const progressBarContainer = document.getElementById('progressBarContainer');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const lcdPlayStatusIcon = document.getElementById('lcdPlayStatusIcon');
+        const centerPlayIcon = document.getElementById('centerPlayIcon');
         const btnPlayPause = document.getElementById('btnPlayPause');
-        const centerIcon = document.getElementById('centerIcon');
-        const statusPlayIcon = document.getElementById('statusPlayIcon');
         const btnPrev = document.getElementById('btnPrev');
         const btnNext = document.getElementById('btnNext');
         const btnMenu = document.getElementById('btnMenu');
         const btnVol = document.getElementById('btnVol');
-        const songTitleDisplay = document.getElementById('songTitleDisplay');
-        const creatorDisplay = document.getElementById('creatorDisplay');
-        const timeDisplay = document.getElementById('timeDisplay');
-        const trackCounter = document.getElementById('trackCounter');
-        const progressFill = document.getElementById('progressFill');
-        const progressBarContainer = document.getElementById('progressBarContainer');
-        const artTagText = document.getElementById('artTagText');
-        const albumArtBox = document.getElementById('albumArtBox');
-
-        // Web Audio API
-        let audioCtx = null;
-        let analyser = null;
-        let sourceNode = null;
-
-        function initAudioContext() {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioContextClass();
-                analyser = audioCtx.createAnalyser();
-                analyser.fftSize = 64;
-                try {
-                    sourceNode = audioCtx.createMediaElementSource(audio);
-                    sourceNode.connect(analyser);
-                    analyser.connect(audioCtx.destination);
-                } catch (e) {}
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        }
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumePercentText = document.getElementById('volumePercentText');
 
         // 초기 실행
-        window.addEventListener('DOMContentLoaded', async () => {
+        window.addEventListener('DOMContentLoaded', () => {
             applyTheme(state.theme);
             loadCachedConfigAndTracks();
             renderTrackList();
-            loadTrack(0, false);
+            if (state.tracks.length > 0) {
+                loadTrack(0, false);
+            } else {
+                setEmptyPlayerUI();
+            }
             startVisualizerLoop();
 
             if (state.gasUrl) {
@@ -721,15 +557,16 @@
         });
 
         // ============================================================================
-        // 라이트 / 다크 모드 제어
+        // 테마 (라이트 모드 / 다크 모드) 전환
         // ============================================================================
         function toggleTheme() {
-            state.theme = state.theme === 'dark' ? 'light' : 'dark';
-            localStorage.setItem('studio_mp3_theme', state.theme);
-            applyTheme(state.theme);
+            const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(nextTheme);
         }
 
         function applyTheme(theme) {
+            state.theme = theme;
+            localStorage.setItem('studio_mp3_theme', theme);
             const icon = document.getElementById('themeIcon');
             if (theme === 'light') {
                 document.body.classList.add('light-mode');
@@ -752,38 +589,20 @@
                 if (Array.isArray(savedSites)) state.sites = savedSites;
 
                 const savedTracks = JSON.parse(localStorage.getItem('studio_mp3_tracks') || '[]');
-                state.tracks = savedTracks.length > 0 ? savedTracks : [...DEFAULT_TRACKS];
+                state.tracks = Array.isArray(savedTracks) ? savedTracks : [];
             } catch (e) {
-                state.tracks = [...DEFAULT_TRACKS];
+                state.tracks = [];
             }
             applyConfigToUI();
         }
 
         function applyConfigToUI() {
-            // 앱 타이틀 실시간 반영
             const titleText = state.config.title || '가치있는 미래교육 뮤직 플레이어';
             document.getElementById('appMainTitle').textContent = titleText;
             document.getElementById('pageTitle').textContent = titleText;
 
-            // 실시간 공지 전광판 메시지 반영
-            const noticeText = state.config.notice || '환영합니다! 즐거운 음악 감상 되세요.';
-            const marqueeEl = document.getElementById('marqueeNoticeText');
-            marqueeEl.textContent = noticeText;
-
-            // 인증 상태에 따라 음원 업로드 버튼 노출 여부 결정 (인증 전에는 완전히 숨김)
-            updateUploadButtonVisibility();
-        }
-
-        function updateUploadButtonVisibility() {
-            const unlockBtn = document.getElementById('unlockUploadBtn');
-            const uploadBtn = document.getElementById('realUploadBtn');
-            if (state.isUnlocked) {
-                unlockBtn.classList.add('hidden');
-                uploadBtn.classList.remove('hidden');
-            } else {
-                unlockBtn.classList.remove('hidden');
-                uploadBtn.classList.add('hidden');
-            }
+            const noticeText = state.config.notice || '환영합니다! 최신 음원 데이터와 실시간으로 동기화되고 있습니다.';
+            document.getElementById('noticeTickerText').textContent = noticeText;
         }
 
         function saveLocalData() {
@@ -795,112 +614,34 @@
                 creator: t.creator,
                 tag: t.tag,
                 fileId: t.fileId || null,
-                duration: t.duration || 0,
-                isSynthDemo: t.isSynthDemo || false,
-                preset: t.preset || null
+                duration: t.duration || 0
             }));
             localStorage.setItem('studio_mp3_tracks', JSON.stringify(serializable));
         }
 
-        // ============================================================================
-        // 관리자 비밀번호 검증
-        // ============================================================================
-        function openPasswordModal() {
-            document.getElementById('adminPasswordInput').value = '';
-            document.getElementById('passwordModal').classList.remove('hidden');
-            setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+        function setEmptyPlayerUI() {
+            audio.pause();
+            audio.removeAttribute('src');
+            setPlayingState(false);
+            trackCounter.textContent = '0000/0000';
+            songTitleDisplay.classList.remove('marquee-active');
+            songTitleDisplay.textContent = '등록된 음원이 없습니다';
+            creatorDisplay.innerHTML = `<i class="fa-solid fa-folder-open text-[9px] mr-1"></i>폴더 비어있음`;
+            artTagText.textContent = 'EMPTY';
+            progressFill.style.width = '0%';
+            timeDisplay.textContent = '0:00/0:00';
+            document.getElementById('btnTrackCount').textContent = '0';
+            document.getElementById('listTotalCount').textContent = '0';
         }
 
-        function closePasswordModal() {
-            document.getElementById('passwordModal').classList.add('hidden');
-        }
-
-        document.getElementById('passwordForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const entered = document.getElementById('adminPasswordInput').value.trim();
-            const savedPwd = String(state.config.password || '').trim();
-            if (!savedPwd) {
-                showToast('서버와 먼저 동기화해 주세요.', 'fa-circle-exclamation');
+        // ============================================================================
+        // 트랙 로드 및 앱 내 즉시 재생 엔진
+        // ============================================================================
+        async function loadTrack(index, autoPlay = true) {
+            if (state.tracks.length === 0) {
+                setEmptyPlayerUI();
                 return;
             }
-            if (entered === savedPwd) {
-                state.isUnlocked = true;
-                updateUploadButtonVisibility();
-                closePasswordModal();
-                showToast('인증 완료! 음원 업로드 버튼이 활성화되었습니다.', 'fa-unlock');
-            } else {
-                showToast('비밀번호가 일치하지 않습니다.', 'fa-circle-xmark');
-            }
-        });
-
-        // ============================================================================
-        // 관련 사이트 이동 모달 (사이트명만 표시, 주소 숨김)
-        // ============================================================================
-        function openSitesModal() {
-            const container = document.getElementById('sitesListContainer');
-            container.innerHTML = '';
-
-            if (!state.sites || state.sites.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-6 text-xs opacity-70">
-                        <p>등록된 관련 사이트가 없습니다.</p>
-                        <p class="text-[11px] mt-1">서버 동기화 후 다시 확인해 주세요.</p>
-                    </div>
-                `;
-            } else {
-                state.sites.forEach(site => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'w-full py-3 px-4 rounded-2xl border text-left text-xs font-semibold flex items-center justify-between transition hover:border-sky-400 active:scale-98';
-                    btn.style.background = 'var(--input-bg)';
-                    btn.style.borderColor = 'var(--card-border)';
-                    // 사이트 이름(A열)만 렌더링하고 URL(B열)은 DOM 텍스트에 노출하지 않음
-                    btn.innerHTML = `
-                        <span class="truncate pr-2">${escapeHtml(site.name)}</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-sky-400 text-[11px] shrink-0"></i>
-                    `;
-                    btn.addEventListener('click', () => {
-                        if (site.url) {
-                            const targetUrl = site.url.startsWith('http') ? site.url : 'https://' + site.url;
-                            window.open(targetUrl, '_blank', 'noopener,noreferrer');
-                        }
-                    });
-                    container.appendChild(btn);
-                });
-            }
-
-            document.getElementById('sitesModal').classList.remove('hidden');
-        }
-
-        function closeSitesModal() {
-            document.getElementById('sitesModal').classList.add('hidden');
-        }
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        // ============================================================================
-        // 플레이어 트랙 로드 및 재생 제어
-        // ============================================================================
-        function formatPadNumber(num) {
-            return String(num).padStart(4, '0');
-        }
-
-        function formatTime(sec) {
-            if (!sec || isNaN(sec) || !isFinite(sec)) return '0:00';
-            const m = Math.floor(sec / 60);
-            const s = Math.floor(sec % 60);
-            return `${m}:${String(s).padStart(2, '0')}`;
-        }
-
-        async function loadTrack(index, autoPlay = true) {
-            if (state.tracks.length === 0) return;
-            stopSynthDemo();
 
             if (index < 0) index = state.tracks.length - 1;
             if (index >= state.tracks.length) index = 0;
@@ -935,11 +676,6 @@
 
             renderTrackList();
             updateMediaSession(track);
-
-            if (track.isSynthDemo) {
-                if (autoPlay) playSynthDemo(track);
-                return;
-            }
 
             if (state.audioCache.has(track.id)) {
                 audio.src = state.audioCache.get(track.id);
@@ -976,9 +712,10 @@
         }
 
         async function prefetchNextTrack(nextIdx) {
+            if (state.tracks.length === 0) return;
             if (nextIdx >= state.tracks.length) nextIdx = 0;
             const nextTrack = state.tracks[nextIdx];
-            if (!nextTrack || nextTrack.isSynthDemo || state.audioCache.has(nextTrack.id) || !nextTrack.fileId || !state.gasUrl) return;
+            if (!nextTrack || state.audioCache.has(nextTrack.id) || !nextTrack.fileId || !state.gasUrl) return;
             try {
                 const res = await fetch(`${state.gasUrl}?action=stream&id=${encodeURIComponent(nextTrack.fileId)}`);
                 const data = await res.json();
@@ -993,7 +730,6 @@
         }
 
         function playAudioElement() {
-            initAudioContext();
             audio.play().then(() => {
                 setPlayingState(true);
             }).catch(() => {
@@ -1004,26 +740,22 @@
         function setPlayingState(playing) {
             state.isPlaying = playing;
             if (playing) {
-                centerIcon.className = 'fa-solid fa-pause';
-                statusPlayIcon.className = 'fa-solid fa-play text-[11px] text-emerald-400';
-                albumArtBox.classList.add('playing-art');
+                centerPlayIcon.className = 'fa-solid fa-pause';
+                lcdPlayStatusIcon.className = 'fa-solid fa-play text-[11px] text-[#ff3b30]';
             } else {
-                centerIcon.className = 'fa-solid fa-play ml-0.5';
-                statusPlayIcon.className = 'fa-solid fa-pause text-[11px] text-gray-400';
-                albumArtBox.classList.remove('playing-art');
+                centerPlayIcon.className = 'fa-solid fa-play ml-0.5';
+                lcdPlayStatusIcon.className = 'fa-solid fa-pause text-[11px] text-gray-400';
             }
             renderTrackList();
         }
 
         function togglePlayPause() {
-            const currentTrack = state.tracks[state.currentIndex];
-            if (!currentTrack) return;
-
-            if (currentTrack.isSynthDemo) {
-                if (state.isPlaying) stopSynthDemo();
-                else playSynthDemo(currentTrack);
+            if (state.tracks.length === 0) {
+                showToast('재생할 음원이 없습니다.', 'fa-circle-exclamation');
                 return;
             }
+            const currentTrack = state.tracks[state.currentIndex];
+            if (!currentTrack) return;
 
             if (!audio.src) {
                 loadTrack(state.currentIndex, true);
@@ -1035,63 +767,6 @@
                 audio.pause();
                 setPlayingState(false);
             }
-        }
-
-        function playSynthDemo(track) {
-            initAudioContext();
-            stopSynthDemo();
-            setPlayingState(true);
-
-            const chords = track.preset === 'citypop'
-                ? [[261.63, 329.63, 392.00, 493.88], [293.66, 349.23, 440.00, 523.25], [329.63, 392.00, 493.88, 587.33], [220.00, 261.63, 329.63, 392.00]]
-                : [[220.00, 277.18, 329.63], [196.00, 246.94, 293.66], [174.61, 220.00, 261.63], [164.81, 207.65, 246.94]];
-
-            let step = 0;
-            state.synthStartTime = Date.now() - state.synthElapsed * 1000;
-
-            const triggerNote = () => {
-                if (!state.isPlaying) return;
-                const chord = chords[step % chords.length];
-                const now = audioCtx.currentTime;
-                chord.forEach((freq, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = idx === 0 ? 'triangle' : 'sine';
-                    osc.frequency.setValueAtTime(freq, now);
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.exponentialRampToValueAtTime(0.04, now + 0.15);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
-                    osc.connect(gain);
-                    gain.connect(analyser);
-                    osc.start(now);
-                    osc.stop(now + 1.45);
-                });
-                step++;
-            };
-
-            triggerNote();
-            state.synthInterval = setInterval(() => {
-                if (step % 2 === 0) triggerNote();
-                state.synthElapsed = (Date.now() - state.synthStartTime) / 1000;
-                const dur = track.duration || 40;
-                if (state.synthElapsed >= dur) {
-                    state.synthElapsed = 0;
-                    loadTrack(state.currentIndex + 1, true);
-                    return;
-                }
-                const pct = Math.min(100, (state.synthElapsed / dur) * 100);
-                progressFill.style.width = `${pct}%`;
-                timeDisplay.textContent = `${formatTime(state.synthElapsed)}/${formatTime(dur)}`;
-            }, 500);
-        }
-
-        function stopSynthDemo() {
-            if (state.synthInterval) {
-                clearInterval(state.synthInterval);
-                state.synthInterval = null;
-            }
-            state.synthElapsed = 0;
-            setPlayingState(false);
         }
 
         audio.addEventListener('timeupdate', () => {
@@ -1106,30 +781,23 @@
         });
 
         progressBarContainer.addEventListener('click', (e) => {
+            if (state.tracks.length === 0 || !audio.duration) return;
             const rect = progressBarContainer.getBoundingClientRect();
             const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-            const currentTrack = state.tracks[state.currentIndex];
-            if (currentTrack && currentTrack.isSynthDemo) {
-                state.synthElapsed = ratio * (currentTrack.duration || 40);
-                state.synthStartTime = Date.now() - state.synthElapsed * 1000;
-                progressFill.style.width = `${ratio * 100}%`;
-                return;
-            }
-            if (audio.duration) {
-                audio.currentTime = ratio * audio.duration;
-            }
+            audio.currentTime = ratio * audio.duration;
         });
 
         btnPlayPause.addEventListener('click', togglePlayPause);
         btnPrev.addEventListener('click', () => loadTrack(state.currentIndex - 1, true));
         btnNext.addEventListener('click', () => loadTrack(state.currentIndex + 1, true));
         
-        btnMenu.addEventListener('click', () => {
+        function togglePlaylistView(forceShow) {
             const viewPlayer = document.getElementById('viewPlayer');
             const viewPlaylist = document.getElementById('viewPlaylist');
             const badge = document.getElementById('lcdModeBadge');
+            const shouldShowList = typeof forceShow === 'boolean' ? forceShow : (state.viewMode === 'player');
 
-            if (state.viewMode === 'player') {
+            if (shouldShowList) {
                 state.viewMode = 'playlist';
                 viewPlayer.classList.add('hidden');
                 viewPlaylist.classList.remove('hidden');
@@ -1141,7 +809,9 @@
                 viewPlayer.classList.remove('hidden');
                 badge.textContent = 'NOW';
             }
-        });
+        }
+
+        btnMenu.addEventListener('click', () => togglePlaylistView());
 
         btnVol.addEventListener('click', () => {
             const overlay = document.getElementById('volumeOverlay');
@@ -1154,109 +824,137 @@
             else overlay.classList.add('hidden');
         }
 
-        document.getElementById('volumeSlider').addEventListener('input', (e) => {
-            const val = Number(e.target.value);
-            audio.volume = val / 100;
-            document.getElementById('volPercentText').textContent = `${val}%`;
+        volumeSlider.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            audio.volume = val;
+            volumePercentText.textContent = `${Math.round(val * 100)}%`;
         });
 
         function renderTrackList() {
             const container = document.getElementById('trackListContainer');
             document.getElementById('listTotalCount').textContent = state.tracks.length;
+            document.getElementById('btnTrackCount').textContent = state.tracks.length;
             container.innerHTML = '';
+
+            if (state.tracks.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-8 text-gray-400">
+                        <i class="fa-solid fa-music text-2xl mb-2 opacity-40"></i>
+                        <p class="text-xs font-medium">현재 등록된 음원이 없습니다.</p>
+                        <p class="text-[10px] opacity-70 mt-1">음원을 업로드하거나 새로고침을 눌러주세요.</p>
+                    </div>
+                `;
+                return;
+            }
 
             state.tracks.forEach((track, idx) => {
                 const isCurrent = idx === state.currentIndex;
                 const row = document.createElement('div');
-                row.className = `flex items-center justify-between py-2 px-2 rounded-lg cursor-pointer transition ${isCurrent ? 'bg-white/15 text-white' : 'text-gray-300 hover:bg-white/5'}`;
+                row.className = `flex items-center justify-between py-2.5 px-2.5 rounded-lg cursor-pointer transition ${isCurrent ? 'bg-white/15 text-white' : 'text-gray-300 hover:bg-white/10'}`;
                 row.innerHTML = `
-                    <div class="flex items-center gap-2 min-w-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
                         <span class="font-lcd text-[10px] ${isCurrent ? 'text-rose-400 font-bold' : 'text-gray-500'}">${String(idx + 1).padStart(2, '0')}</span>
                         <div class="truncate">
-                            <p class="text-xs font-medium truncate">${escapeHtml(track.title)}</p>
+                            <p class="text-xs font-semibold truncate">${escapeHtml(track.title)}</p>
                             <p class="text-[10px] text-sky-300/80 truncate">제작: ${escapeHtml(track.creator || '미지정')} · ${escapeHtml(track.tag || '#STUDIO')}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0 ml-2">
-                        ${track.fileId ? '<i class="fa-solid fa-cloud-check text-[10px] text-emerald-400" title="서버 동기화됨"></i>' : ''}
-                        ${isCurrent && state.isPlaying ? '<i class="fa-solid fa-volume-high text-[11px] text-rose-400 animate-pulse"></i>' : ''}
+                        ${isCurrent && state.isPlaying ? '<i class="fa-solid fa-volume-high text-[11px] text-rose-400 animate-pulse"></i>' : '<i class="fa-solid fa-play text-[10px] text-gray-400"></i>'}
                     </div>
                 `;
                 row.addEventListener('click', () => {
                     loadTrack(idx, true);
-                    if (state.viewMode === 'playlist') btnMenu.click();
+                    togglePlaylistView(false);
                 });
                 container.appendChild(row);
             });
         }
 
-        function startVisualizerLoop() {
-            const canvas = document.getElementById('visualizerCanvas');
-            const ctx = canvas.getContext('2d');
-            const bufferLength = 32;
-            const dataArray = new Uint8Array(bufferLength);
-
-            function draw() {
-                requestAnimationFrame(draw);
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-                if (analyser && state.isPlaying) {
-                    analyser.getByteFrequencyData(dataArray);
-                } else {
-                    for (let i = 0; i < bufferLength; i++) {
-                        dataArray[i] = state.isPlaying ? (Math.sin(Date.now() * 0.008 + i) + 1) * 70 + 30 : 12;
-                    }
-                }
-
-                const barWidth = (canvas.width / bufferLength) * 1.4;
-                let x = 0;
-                for (let i = 0; i < bufferLength; i++) {
-                    const barHeight = (dataArray[i] / 255) * (canvas.height * 0.75);
-                    ctx.fillStyle = `rgba(255, 255, 255, ${state.isPlaying ? 0.38 : 0.12})`;
-                    ctx.fillRect(x, canvas.height - barHeight, barWidth - 1.5, barHeight);
-                    x += barWidth;
-                }
+        // ============================================================================
+        // 비밀번호 인증 게이트
+        // ============================================================================
+        function openPasswordModal() {
+            if (state.isUnlocked) {
+                openUploadModal();
+                return;
             }
-            draw();
+            document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('passwordModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
         }
 
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+        }
+
+        document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const entered = document.getElementById('adminPasswordInput').value.trim();
+
+            if (state.gasUrl && !state.config.password) {
+                await syncAllFromSheet(false);
+            }
+
+            const targetPw = String(state.config.password || '').trim();
+            if (!targetPw) {
+                showToast('설정된 비밀번호를 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.', 'fa-circle-exclamation');
+                return;
+            }
+
+            if (entered === targetPw) {
+                state.isUnlocked = true;
+                closePasswordModal();
+                const unlockBtn = document.getElementById('unlockUploadBtn');
+                unlockBtn.innerHTML = '<i class="fa-solid fa-lock-open text-emerald-400 text-xs"></i>';
+                document.getElementById('realUploadBtn').classList.remove('hidden');
+                showToast('인증 완료! 음원 업로드가 활성화되었습니다.', 'fa-circle-check');
+                openUploadModal();
+            } else {
+                showToast('비밀번호가 일치하지 않습니다.', 'fa-circle-xmark');
+            }
+        });
+
         // ============================================================================
-        // 음원 업로드 (제작자명을 음원 파일명에도 자동 반영 + 즉시 재생)
+        // 음원 업로드 및 제작자명 파일명 자동 적용
         // ============================================================================
-        const audioFileInput = document.getElementById('audioFileInput');
-        audioFileInput.addEventListener('change', (e) => {
+        function openUploadModal() {
+            if (!state.isUnlocked) {
+                openPasswordModal();
+                return;
+            }
+            document.getElementById('uploadModal').classList.remove('hidden');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.add('hidden');
+        }
+
+        document.getElementById('audioFileInput').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
             document.getElementById('selectedFileName').textContent = file.name;
             const titleInput = document.getElementById('inputTitle');
-            if (!titleInput.value) {
+            if (!titleInput.value.trim()) {
                 titleInput.value = file.name.replace(/\.[^/.]+$/, '');
             }
         });
 
         document.getElementById('uploadForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!state.isUnlocked) {
-                showToast('비밀번호 인증이 필요합니다.', 'fa-lock');
-                return;
-            }
+            if (!state.isUnlocked) return;
 
-            const file = audioFileInput.files[0];
+            const fileInput = document.getElementById('audioFileInput');
+            const file = fileInput.files[0];
             if (!file) {
                 showToast('음원 파일을 먼저 선택해주세요.', 'fa-circle-exclamation');
                 return;
             }
 
             const title = document.getElementById('inputTitle').value.trim();
-            const creator = document.getElementById('inputCreator').value.trim();
+            const creator = document.getElementById('inputCreator').value.trim() || '가치있는 미래교육 연구소';
             const tag = document.getElementById('inputTag').value.trim() || '#STUDIO';
 
-            if (!creator) {
-                showToast('제작자명을 입력해주세요.', 'fa-user-pen');
-                return;
-            }
-
-            // 확장자 추출 및 제작자명이 포함된 음원 파일명 생성: "[제작자명] 곡제목.확장자"
             const extMatch = file.name.match(/\.[^/.]+$/);
             const ext = extMatch ? extMatch[0] : '.mp3';
             const formattedFileName = `[${creator}] ${title}${ext}`;
@@ -1271,75 +969,103 @@
                 creator,
                 tag,
                 fileId: null,
-                duration: 0,
-                isSynthDemo: false
+                duration: 0
             };
 
-            if (state.tracks.length === 2 && state.tracks[0].id === 'demo-1') {
-                state.tracks = [newTrack];
-            } else {
-                state.tracks.unshift(newTrack);
-            }
+            state.tracks.unshift(newTrack);
 
             saveLocalData();
             closeUploadModal();
             loadTrack(0, true);
             showToast(`'${formattedFileName}' 즉시 재생 시작!`, 'fa-bolt');
 
-            if (state.gasUrl) {
-                uploadToGoogleDriveBackground(file, formattedFileName, newTrack);
-            }
-
-            e.target.reset();
+            document.getElementById('uploadForm').reset();
             document.getElementById('selectedFileName').textContent = '터치하여 기기에서 음원 선택';
+
+            if (state.gasUrl) {
+                uploadToCloudInBackground(file, newTrack, formattedFileName);
+            }
         });
 
-        async function uploadToGoogleDriveBackground(file, formattedFileName, trackObj) {
-            const syncBadge = document.getElementById('syncIndicator');
-            syncBadge.classList.remove('hidden');
-
-            try {
-                const base64Data = await fileToBase64(file);
-                const payload = {
-                    action: 'upload',
-                    fileName: formattedFileName,
-                    mimeType: file.type || 'audio/mpeg',
-                    base64: base64Data,
-                    title: trackObj.title,
-                    creator: trackObj.creator,
-                    tag: trackObj.tag
-                };
-
-                const response = await fetch(state.gasUrl, {
-                    method: 'POST',
-                    body: JSON.stringify(payload)
-                });
-                const result = await response.json();
-
-                if (result && result.status === 'success') {
-                    trackObj.fileId = result.fileId;
-                    saveLocalData();
-                    renderTrackList();
-                    showToast('음원 서버 저장 완료!', 'fa-cloud-check');
+        function uploadToCloudInBackground(file, trackObj, formattedFileName) {
+            const reader = new FileReader();
+            reader.onload = async function() {
+                try {
+                    const base64Data = reader.result.split(',')[1];
+                    const res = await fetch(state.gasUrl, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            action: 'upload',
+                            fileName: formattedFileName,
+                            mimeType: file.type || 'audio/mpeg',
+                            title: trackObj.title,
+                            creator: trackObj.creator,
+                            tag: trackObj.tag,
+                            base64: base64Data
+                        })
+                    });
+                    const result = await res.json();
+                    if (result && result.fileId) {
+                        trackObj.fileId = result.fileId;
+                        saveLocalData();
+                        showToast('음원 저장소 동기화 완료!', 'fa-cloud-check');
+                    }
+                } catch (err) {
+                    showToast('전송 중 네트워크 지연을 확인해주세요.', 'fa-triangle-exclamation');
                 }
-            } catch (error) {
-                console.error('Upload error:', error);
-                showToast('서버 동기화 지연 (앱 내 재생은 정상 유지)', 'fa-triangle-exclamation');
-            } finally {
-                syncBadge.classList.add('hidden');
-            }
+            };
+            reader.readAsDataURL(file);
         }
 
         // ============================================================================
-        // 서버 데이터 전체 동기화 (설정 D2 저장경로는 서버에서 직접 실시간 참조)
+        // 관련 사이트 모달 (사이트이름만 표시, 주소 숨김 처리)
         // ============================================================================
-        async function syncAllFromSheet(manual = false) {
-            if (!state.gasUrl) {
-                if (manual) showToast('연동 URL 설정이 필요합니다.', 'fa-circle-exclamation');
+        function openSitesModal() {
+            renderSitesList();
+            document.getElementById('sitesModal').classList.remove('hidden');
+        }
+
+        function closeSitesModal() {
+            document.getElementById('sitesModal').classList.add('hidden');
+        }
+
+        function renderSitesList() {
+            const container = document.getElementById('sitesListContainer');
+            container.innerHTML = '';
+
+            if (!state.sites || state.sites.length === 0) {
+                container.innerHTML = `
+                    <p class="text-xs opacity-70 text-center py-6">
+                        현재 등록된 관련 사이트가 없습니다.
+                    </p>
+                `;
                 return;
             }
-            const syncBadge = document.getElementById('syncIndicator');
-            syncBadge.classList.remove('hidden');
+
+            state.sites.forEach(site => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full py-2.5 px-3.5 rounded-xl border text-left text-xs font-semibold flex items-center justify-between transition hover:border-sky-400 active:scale-98';
+                btn.style.background = 'var(--input-bg)';
+                btn.style.borderColor = 'var(--card-border)';
+                btn.innerHTML = `
+                    <span class="truncate pr-2">${escapeHtml(site.name)}</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-sky-400 shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => {
+                    const targetUrl = site.url.startsWith('http') ? site.url : `https://${site.url}`;
+                    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        // ============================================================================
+        // 백엔드 통합 실시간 동기화
+        // ============================================================================
+        async function syncAllFromSheet(manual = false) {
+            if (!state.gasUrl) return;
+            if (manual) showToast('최신 음원 목록을 불러오는 중...', 'fa-rotate');
 
             try {
                 const res = await fetch(`${state.gasUrl}?action=init`);
@@ -1347,11 +1073,9 @@
 
                 if (data && data.status === 'success') {
                     if (data.config) {
-                        state.config = {
-                            password: data.config.password || '',
-                            title: data.config.title || state.config.title,
-                            notice: data.config.notice || state.config.notice
-                        };
+                        state.config.password = String(data.config.password || '').trim();
+                        if (data.config.title) state.config.title = data.config.title;
+                        if (data.config.notice) state.config.notice = data.config.notice;
                         applyConfigToUI();
                     }
 
@@ -1359,58 +1083,90 @@
                         state.sites = data.sites;
                     }
 
-                    if (Array.isArray(data.tracks) && data.tracks.length > 0) {
+                    if (Array.isArray(data.tracks)) {
                         state.tracks = data.tracks.map(item => ({
                             id: item.fileId,
                             fileId: item.fileId,
                             title: item.title,
                             creator: item.creator,
                             tag: item.tag,
-                            duration: item.duration || 0,
-                            isSynthDemo: false
+                            duration: item.duration || 0
                         }));
                         renderTrackList();
-                        if (!state.isPlaying) {
+                        if (state.tracks.length === 0) {
+                            setEmptyPlayerUI();
+                        } else if (!state.isPlaying) {
                             loadTrack(0, false);
                         }
-                        prefetchNextTrack(0);
+                        if (state.tracks.length > 0) {
+                            prefetchNextTrack(0);
+                        }
                     }
 
                     saveLocalData();
-                    if (manual) showToast('최신 설정 및 음원 목록 동기화 완료!', 'fa-circle-check');
+                    if (manual) showToast(`동기화 완료! (총 ${state.tracks.length}곡)`, 'fa-circle-check');
                 }
             } catch (e) {
-                if (manual) showToast('동기화 실패. 네트워크 상태를 확인해주세요.', 'fa-circle-xmark');
-            } finally {
-                syncBadge.classList.add('hidden');
+                if (manual) showToast('데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', 'fa-triangle-exclamation');
             }
         }
 
-        function fileToBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result.split(',')[1]);
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
+        // ============================================================================
+        // 잠금화면 미디어 세션 & 유틸리티
+        // ============================================================================
         function updateMediaSession(track) {
             if ('mediaSession' in navigator) {
                 navigator.mediaSession.metadata = new MediaMetadata({
                     title: track.title,
-                    artist: track.creator,
+                    artist: track.creator || '가치있는 미래교육 연구소 대표 김병찬',
                     album: state.config.title
                 });
-                navigator.mediaSession.setActionHandler('play', () => togglePlayPause());
-                navigator.mediaSession.setActionHandler('pause', () => togglePlayPause());
+                navigator.mediaSession.setActionHandler('play', () => playAudioElement());
+                navigator.mediaSession.setActionHandler('pause', () => { audio.pause(); setPlayingState(false); });
                 navigator.mediaSession.setActionHandler('previoustrack', () => loadTrack(state.currentIndex - 1, true));
                 navigator.mediaSession.setActionHandler('nexttrack', () => loadTrack(state.currentIndex + 1, true));
             }
         }
 
-        function openUploadModal() { document.getElementById('uploadModal').classList.remove('hidden'); }
-        function closeUploadModal() { document.getElementById('uploadModal').classList.add('hidden'); }
+        function startVisualizerLoop() {
+            const canvas = document.getElementById('visualizerCanvas');
+            const ctx = canvas.getContext('2d');
+            let phase = 0;
+
+            function draw() {
+                const w = canvas.width = canvas.offsetWidth || 112;
+                const h = canvas.height = canvas.offsetHeight || 112;
+                ctx.clearRect(0, 0, w, h);
+
+                const bars = 18;
+                const barWidth = w / bars;
+                for (let i = 0; i < bars; i++) {
+                    const amp = state.isPlaying
+                        ? (Math.sin(phase + i * 0.6) * 0.5 + 0.5) * (h * 0.55) + 8
+                        : 6;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                    ctx.fillRect(i * barWidth + 1, h - amp, barWidth - 2, amp);
+                }
+                phase += state.isPlaying ? 0.14 : 0.02;
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function formatPadNumber(num) {
+            return String(num).padStart(4, '0');
+        }
+
+        function formatTime(sec) {
+            if (!sec || isNaN(sec)) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${String(s).padStart(2, '0')}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
 
         let toastTimer = null;
         function showToast(msg, iconClass = 'fa-circle-check') {
@@ -1421,7 +1177,7 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 box.classList.add('opacity-0', '-translate-y-2');
-            }, 2800);
+            }, 2600);
         }
     </script>
 </body>
