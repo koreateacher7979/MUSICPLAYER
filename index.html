@@ -287,10 +287,14 @@
                 </div>
 
                 <!-- 뷰 2: 플레이리스트 메뉴 화면 ('M' 버튼 또는 하단 '플레이리스트' 버튼으로 전환) -->
-                <div id="viewPlaylist" class="hidden flex-1 flex flex-col pt-1.5 overflow-hidden z-10">
+                <div id="viewPlaylist" class="hidden flex-1 flex flex-col pt-1 overflow-hidden z-10">
                     <div class="flex items-center justify-between text-[11px] text-gray-300 pb-1.5 border-b border-white/10">
-                        <span class="font-semibold text-sky-300"><i class="fa-solid fa-list-ul mr-1"></i>플레이리스트 (<span id="listTotalCount">0</span>곡)</span>
-                        <button onclick="togglePlaylistView(false)" class="text-[10px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white">플레이어 복귀</button>
+                        <span class="font-semibold text-sky-300"><i class="fa-solid fa-list-ul mr-1"></i>선택 (<span id="selectedCountBadge">0</span>/<span id="listTotalCount">0</span>)</span>
+                        <div class="flex items-center gap-1">
+                            <button onclick="selectAllTracks(true)" class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/25 hover:bg-sky-500/40 text-sky-200 font-medium">전체선택</button>
+                            <button onclick="selectAllTracks(false)" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-gray-300 font-medium">전체해제</button>
+                            <button onclick="togglePlaylistView(false)" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/30 hover:bg-rose-500/50 text-white font-medium">닫기</button>
+                        </div>
                     </div>
                     <div id="trackListContainer" class="flex-1 overflow-y-auto lcd-scroll divide-y divide-white/5 mt-1 pr-1">
                         <!-- 트랙 목록 동적 렌더링 -->
@@ -499,11 +503,12 @@
          * ============================================================================
          */
 
-        const DEFAULT_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbzvlvlclbdfr3EpBTGAi-JuaCy94VI4lwQQbwPtZVjfBeTv6gY2eK9H0pGfc--nAz89/exec';
+        const DEFAULT_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbyXKyoYLvw_1VWbNap1nVGl4RuRVOrkozqSIIn3igtRgFRThYm3PwepV-sKJAC74DPm/exec';
 
         // 애플리케이션 전역 상태
         let state = {
-            tracks: [],
+            allTracks: [],        // 전체 음원 보관함
+            selectedIds: [],      // 사용자가 체크한 커스텀 플레이리스트 ID 목록
             currentIndex: 0,
             isPlaying: false,
             viewMode: 'player',
@@ -519,32 +524,17 @@
             audioCache: new Map()
         };
 
-        // DOM 요소 참조
-        const audio = document.getElementById('audioPlayer');
-        const trackCounter = document.getElementById('trackCounter');
-        const songTitleDisplay = document.getElementById('songTitleDisplay');
-        const creatorDisplay = document.getElementById('creatorDisplay');
-        const artTagText = document.getElementById('artTagText');
-        const albumArtBox = document.getElementById('albumArtBox');
-        const progressFill = document.getElementById('progressFill');
-        const progressBarContainer = document.getElementById('progressBarContainer');
-        const timeDisplay = document.getElementById('timeDisplay');
-        const lcdPlayStatusIcon = document.getElementById('lcdPlayStatusIcon');
-        const centerPlayIcon = document.getElementById('centerPlayIcon');
-        const btnPlayPause = document.getElementById('btnPlayPause');
-        const btnPrev = document.getElementById('btnPrev');
-        const btnNext = document.getElementById('btnNext');
-        const btnMenu = document.getElementById('btnMenu');
-        const btnVol = document.getElementById('btnVol');
-        const volumeSlider = document.getElementById('volumeSlider');
-        const volumePercentText = document.getElementById('volumePercentText');
-
+        // 현재 활성화된(체크된) 플레이리스트 반환
+        function getActivePlaylist() {
+            return state.allTracks.filter(t => state.selectedIds.includes(t.id));
+        }
         // 초기 실행
         window.addEventListener('DOMContentLoaded', () => {
             applyTheme(state.theme);
             loadCachedConfigAndTracks();
             renderTrackList();
-            if (state.tracks.length > 0) {
+            const activeList = getActivePlaylist();
+            if (activeList.length > 0) {
                 loadTrack(0, false);
             } else {
                 setEmptyPlayerUI();
@@ -589,9 +579,18 @@
                 if (Array.isArray(savedSites)) state.sites = savedSites;
 
                 const savedTracks = JSON.parse(localStorage.getItem('studio_mp3_tracks') || '[]');
-                state.tracks = Array.isArray(savedTracks) ? savedTracks : [];
+                state.allTracks = Array.isArray(savedTracks) ? savedTracks : [];
+
+                const savedSelected = JSON.parse(localStorage.getItem('studio_mp3_selected_ids') || 'null');
+                if (Array.isArray(savedSelected)) {
+                    state.selectedIds = savedSelected;
+                } else {
+                    // 기본 설정: 모든 음원을 플레이리스트에 자동 포함
+                    state.selectedIds = state.allTracks.map(t => t.id);
+                }
             } catch (e) {
-                state.tracks = [];
+                state.allTracks = [];
+                state.selectedIds = [];
             }
             applyConfigToUI();
         }
@@ -608,7 +607,8 @@
         function saveLocalData() {
             localStorage.setItem('studio_mp3_config', JSON.stringify(state.config));
             localStorage.setItem('studio_mp3_sites', JSON.stringify(state.sites));
-            const serializable = state.tracks.map(t => ({
+            localStorage.setItem('studio_mp3_selected_ids', JSON.stringify(state.selectedIds));
+            const serializable = state.allTracks.map(t => ({
                 id: t.id,
                 title: t.title,
                 creator: t.creator,
@@ -623,34 +623,39 @@
             audio.pause();
             audio.removeAttribute('src');
             setPlayingState(false);
+            const totalAll = state.allTracks.length;
             trackCounter.textContent = '0000/0000';
             songTitleDisplay.classList.remove('marquee-active');
-            songTitleDisplay.textContent = '등록된 음원이 없습니다';
-            creatorDisplay.innerHTML = `<i class="fa-solid fa-folder-open text-[9px] mr-1"></i>폴더 비어있음`;
-            artTagText.textContent = 'EMPTY';
+            songTitleDisplay.textContent = totalAll > 0 ? '플레이리스트에서 곡을 선택해주세요' : '등록된 음원이 없습니다';
+            creatorDisplay.innerHTML = totalAll > 0
+                ? `<i class="fa-solid fa-check-square text-[9px] mr-1"></i>전체 ${totalAll}곡 대기중`
+                : `<i class="fa-solid fa-folder-open text-[9px] mr-1"></i>폴더 비어있음`;
+            artTagText.textContent = totalAll > 0 ? 'SELECT' : 'EMPTY';
             progressFill.style.width = '0%';
             timeDisplay.textContent = '0:00/0:00';
-            document.getElementById('btnTrackCount').textContent = '0';
-            document.getElementById('listTotalCount').textContent = '0';
+            document.getElementById('btnTrackCount').textContent = `0/${totalAll}`;
+            document.getElementById('listTotalCount').textContent = totalAll;
+            document.getElementById('selectedCountBadge').textContent = '0';
         }
 
         // ============================================================================
         // 트랙 로드 및 앱 내 즉시 재생 엔진
         // ============================================================================
         async function loadTrack(index, autoPlay = true) {
-            if (state.tracks.length === 0) {
+            const activeList = getActivePlaylist();
+            if (activeList.length === 0) {
                 setEmptyPlayerUI();
                 return;
             }
 
-            if (index < 0) index = state.tracks.length - 1;
-            if (index >= state.tracks.length) index = 0;
+            if (index < 0) index = activeList.length - 1;
+            if (index >= activeList.length) index = 0;
             state.currentIndex = index;
 
-            const track = state.tracks[index];
+            const track = activeList[index];
 
             // LCD UI 업데이트
-            trackCounter.textContent = `${formatPadNumber(index + 1)}/${formatPadNumber(state.tracks.length)}`;
+            trackCounter.textContent = `${formatPadNumber(index + 1)}/${formatPadNumber(activeList.length)}`;
             songTitleDisplay.textContent = `${track.title}   •   ${track.title}`;
             if (track.title.length > 18) {
                 songTitleDisplay.classList.add('marquee-active');
@@ -712,9 +717,10 @@
         }
 
         async function prefetchNextTrack(nextIdx) {
-            if (state.tracks.length === 0) return;
-            if (nextIdx >= state.tracks.length) nextIdx = 0;
-            const nextTrack = state.tracks[nextIdx];
+            const activeList = getActivePlaylist();
+            if (activeList.length === 0) return;
+            if (nextIdx >= activeList.length) nextIdx = 0;
+            const nextTrack = activeList[nextIdx];
             if (!nextTrack || state.audioCache.has(nextTrack.id) || !nextTrack.fileId || !state.gasUrl) return;
             try {
                 const res = await fetch(`${state.gasUrl}?action=stream&id=${encodeURIComponent(nextTrack.fileId)}`);
@@ -750,12 +756,17 @@
         }
 
         function togglePlayPause() {
-            if (state.tracks.length === 0) {
-                showToast('재생할 음원이 없습니다.', 'fa-circle-exclamation');
+            const activeList = getActivePlaylist();
+            if (activeList.length === 0) {
+                showToast('플레이리스트에서 재생할 음원을 선택해주세요.', 'fa-circle-exclamation');
+                togglePlaylistView(true);
                 return;
             }
-            const currentTrack = state.tracks[state.currentIndex];
-            if (!currentTrack) return;
+            const currentTrack = activeList[state.currentIndex];
+            if (!currentTrack) {
+                loadTrack(0, true);
+                return;
+            }
 
             if (!audio.src) {
                 loadTrack(state.currentIndex, true);
@@ -781,78 +792,87 @@
         });
 
         progressBarContainer.addEventListener('click', (e) => {
-            if (state.tracks.length === 0 || !audio.duration) return;
+            if (getActivePlaylist().length === 0 || !audio.duration) return;
             const rect = progressBarContainer.getBoundingClientRect();
             const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
             audio.currentTime = ratio * audio.duration;
         });
-
-        btnPlayPause.addEventListener('click', togglePlayPause);
-        btnPrev.addEventListener('click', () => loadTrack(state.currentIndex - 1, true));
-        btnNext.addEventListener('click', () => loadTrack(state.currentIndex + 1, true));
-        
-        function togglePlaylistView(forceShow) {
-            const viewPlayer = document.getElementById('viewPlayer');
-            const viewPlaylist = document.getElementById('viewPlaylist');
-            const badge = document.getElementById('lcdModeBadge');
-            const shouldShowList = typeof forceShow === 'boolean' ? forceShow : (state.viewMode === 'player');
-
-            if (shouldShowList) {
-                state.viewMode = 'playlist';
-                viewPlayer.classList.add('hidden');
-                viewPlaylist.classList.remove('hidden');
-                badge.textContent = 'LIST';
-                renderTrackList();
+        // 전체선택 / 전체해제 / 개별선택 핸들러
+        function selectAllTracks(selectAll) {
+            if (selectAll) {
+                state.selectedIds = state.allTracks.map(t => t.id);
+                showToast(`전체 ${state.allTracks.length}곡이 플레이리스트에 선택되었습니다.`, 'fa-check-double');
             } else {
-                state.viewMode = 'player';
-                viewPlaylist.classList.add('hidden');
-                viewPlayer.classList.remove('hidden');
-                badge.textContent = 'NOW';
+                state.selectedIds = [];
+                showToast('모든 음원 선택이 해제되었습니다.', 'fa-square-minus');
+            }
+            saveLocalData();
+            renderTrackList();
+            const activeList = getActivePlaylist();
+            if (activeList.length === 0) {
+                setEmptyPlayerUI();
+            } else if (!audio.src) {
+                loadTrack(0, false);
+            } else {
+                trackCounter.textContent = `${formatPadNumber(Math.min(state.currentIndex + 1, activeList.length))}/${formatPadNumber(activeList.length)}`;
             }
         }
 
-        btnMenu.addEventListener('click', () => togglePlaylistView());
+        function toggleTrackSelection(trackId, event) {
+            event.stopPropagation();
+            const exists = state.selectedIds.includes(trackId);
+            if (exists) {
+                state.selectedIds = state.selectedIds.filter(id => id !== trackId);
+            } else {
+                state.selectedIds.push(trackId);
+            }
+            saveLocalData();
+            renderTrackList();
 
-        btnVol.addEventListener('click', () => {
-            const overlay = document.getElementById('volumeOverlay');
-            toggleVolumeOverlay(overlay.classList.contains('hidden'));
-        });
-
-        function toggleVolumeOverlay(show) {
-            const overlay = document.getElementById('volumeOverlay');
-            if (show) overlay.classList.remove('hidden');
-            else overlay.classList.add('hidden');
+            const activeList = getActivePlaylist();
+            if (activeList.length === 0) {
+                setEmptyPlayerUI();
+            } else {
+                const currentTrack = activeList[state.currentIndex];
+                if (!currentTrack) {
+                    loadTrack(0, state.isPlaying);
+                } else {
+                    trackCounter.textContent = `${formatPadNumber(state.currentIndex + 1)}/${formatPadNumber(activeList.length)}`;
+                }
+            }
         }
-
-        volumeSlider.addEventListener('input', (e) => {
-            const val = parseFloat(e.target.value);
-            audio.volume = val;
-            volumePercentText.textContent = `${Math.round(val * 100)}%`;
-        });
 
         function renderTrackList() {
             const container = document.getElementById('trackListContainer');
-            document.getElementById('listTotalCount').textContent = state.tracks.length;
-            document.getElementById('btnTrackCount').textContent = state.tracks.length;
+            const activeList = getActivePlaylist();
+            document.getElementById('listTotalCount').textContent = state.allTracks.length;
+            document.getElementById('selectedCountBadge').textContent = activeList.length;
+            document.getElementById('btnTrackCount').textContent = `${activeList.length}/${state.allTracks.length}`;
             container.innerHTML = '';
 
-            if (state.tracks.length === 0) {
+            if (state.allTracks.length === 0) {
                 container.innerHTML = `
                     <div class="h-full flex flex-col items-center justify-center text-center py-8 text-gray-400">
                         <i class="fa-solid fa-music text-2xl mb-2 opacity-40"></i>
                         <p class="text-xs font-medium">현재 등록된 음원이 없습니다.</p>
-                        <p class="text-[10px] opacity-70 mt-1">음원을 업로드하거나 새로고침을 눌러주세요.</p>
+                        <p class="text-[10px] opacity-70 mt-1">음원을 업로드하거나 우측 하단 새로고침을 눌러주세요.</p>
                     </div>
                 `;
                 return;
             }
 
-            state.tracks.forEach((track, idx) => {
-                const isCurrent = idx === state.currentIndex;
+            const currentPlayingTrack = activeList[state.currentIndex];
+
+            state.allTracks.forEach((track, idx) => {
+                const isSelected = state.selectedIds.includes(track.id);
+                const isCurrent = currentPlayingTrack && currentPlayingTrack.id === track.id;
                 const row = document.createElement('div');
-                row.className = `flex items-center justify-between py-2.5 px-2.5 rounded-lg cursor-pointer transition ${isCurrent ? 'bg-white/15 text-white' : 'text-gray-300 hover:bg-white/10'}`;
+                row.className = `flex items-center justify-between py-2 px-2 rounded-lg cursor-pointer transition ${isCurrent ? 'bg-white/15 text-white' : (isSelected ? 'text-gray-200 hover:bg-white/10' : 'text-gray-500 hover:bg-white/5')}`;
                 row.innerHTML = `
-                    <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <button type="button" class="track-check-btn w-5 h-5 rounded flex items-center justify-center shrink-0 transition ${isSelected ? 'bg-emerald-500 text-gray-950' : 'border border-gray-500 text-transparent hover:border-gray-300'}" title="플레이리스트 포함/제외">
+                            <i class="fa-solid fa-check text-[10px] font-bold"></i>
+                        </button>
                         <span class="font-lcd text-[10px] ${isCurrent ? 'text-rose-400 font-bold' : 'text-gray-500'}">${String(idx + 1).padStart(2, '0')}</span>
                         <div class="truncate">
                             <p class="text-xs font-semibold truncate">${escapeHtml(track.title)}</p>
@@ -863,10 +883,23 @@
                         ${isCurrent && state.isPlaying ? '<i class="fa-solid fa-volume-high text-[11px] text-rose-400 animate-pulse"></i>' : '<i class="fa-solid fa-play text-[10px] text-gray-400"></i>'}
                     </div>
                 `;
+
+                // 체크박스 클릭: 개별 선택 / 해제
+                const checkBtn = row.querySelector('.track-check-btn');
+                checkBtn.addEventListener('click', (e) => toggleTrackSelection(track.id, e));
+
+                // 행 본문 클릭: 플레이리스트에 자동 포함시키며 즉시 재생
                 row.addEventListener('click', () => {
-                    loadTrack(idx, true);
+                    if (!state.selectedIds.includes(track.id)) {
+                        state.selectedIds.push(track.id);
+                        saveLocalData();
+                    }
+                    const updatedActive = getActivePlaylist();
+                    const targetIdx = updatedActive.findIndex(t => t.id === track.id);
+                    loadTrack(targetIdx >= 0 ? targetIdx : 0, true);
                     togglePlaylistView(false);
                 });
+
                 container.appendChild(row);
             });
         }
@@ -971,8 +1004,8 @@
                 fileId: null,
                 duration: 0
             };
-
-            state.tracks.unshift(newTrack);
+            state.allTracks.unshift(newTrack);
+            state.selectedIds.unshift(tempId);
 
             saveLocalData();
             closeUploadModal();
@@ -1006,7 +1039,13 @@
                     });
                     const result = await res.json();
                     if (result && result.fileId) {
+                        const oldId = trackObj.id;
+                        trackObj.id = result.fileId;
                         trackObj.fileId = result.fileId;
+                        state.selectedIds = state.selectedIds.map(id => id === oldId ? result.fileId : id);
+                        if (state.audioCache.has(oldId)) {
+                            state.audioCache.set(result.fileId, state.audioCache.get(oldId));
+                        }
                         saveLocalData();
                         showToast('음원 저장소 동기화 완료!', 'fa-cloud-check');
                     }
@@ -1084,7 +1123,10 @@
                     }
 
                     if (Array.isArray(data.tracks)) {
-                        state.tracks = data.tracks.map(item => ({
+                        const prevAllIds = new Set(state.allTracks.map(t => t.id));
+                        const hadCustomSelection = localStorage.getItem('studio_mp3_selected_ids') !== null;
+
+                        state.allTracks = data.tracks.map(item => ({
                             id: item.fileId,
                             fileId: item.fileId,
                             title: item.title,
@@ -1092,19 +1134,35 @@
                             tag: item.tag,
                             duration: item.duration || 0
                         }));
+
+                        if (!hadCustomSelection) {
+                            // 최초 로드 시 드라이브의 모든 음원을 기본으로 플레이리스트에 자동 추가
+                            state.selectedIds = state.allTracks.map(t => t.id);
+                        } else {
+                            // 기존 사용자 선택 유지 + 새로 추가된 음원은 자동 포함, 삭제된 음원은 정리
+                            const validIds = new Set(state.allTracks.map(t => t.id));
+                            state.selectedIds = state.selectedIds.filter(id => validIds.has(id));
+                            state.allTracks.forEach(t => {
+                                if (!prevAllIds.has(t.id) && !state.selectedIds.includes(t.id)) {
+                                    state.selectedIds.push(t.id);
+                                }
+                            });
+                        }
+
                         renderTrackList();
-                        if (state.tracks.length === 0) {
+                        const activeList = getActivePlaylist();
+                        if (activeList.length === 0) {
                             setEmptyPlayerUI();
                         } else if (!state.isPlaying) {
                             loadTrack(0, false);
                         }
-                        if (state.tracks.length > 0) {
+                        if (activeList.length > 0) {
                             prefetchNextTrack(0);
                         }
                     }
 
                     saveLocalData();
-                    if (manual) showToast(`동기화 완료! (총 ${state.tracks.length}곡)`, 'fa-circle-check');
+                    if (manual) showToast(`동기화 완료! (전체 ${state.allTracks.length}곡)`, 'fa-circle-check');
                 }
             } catch (e) {
                 if (manual) showToast('데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', 'fa-triangle-exclamation');
