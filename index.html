@@ -138,8 +138,15 @@
             transform: scale(0.94);
         }
 
+        .wheel-action {
+            cursor: pointer;
+            touch-action: manipulation;
+            background: transparent;
+            border: none;
+            outline: none;
+        }
+
         .wheel-action:active {
-            transform: scale(0.9);
             color: #ff3b30;
         }
 
@@ -196,7 +203,7 @@
             </div>
 
             <!-- 라이트/다크 모드 전환 버튼 -->
-            <button id="themeToggleBtn" onclick="toggleTheme()" class="w-8 h-8 rounded-full border flex items-center justify-center shadow-md transition active:scale-90 shrink-0" style="background: var(--card-surface); border-color: var(--card-border);" title="테마 전환 (라이트/다크)">
+            <button id="themeToggleBtn" type="button" onclick="toggleTheme()" class="w-8 h-8 rounded-full border flex items-center justify-center shadow-md transition active:scale-90 shrink-0" style="background: var(--card-surface); border-color: var(--card-border);" title="테마 전환 (라이트/다크)">
                 <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-xs"></i>
             </button>
         </div>
@@ -291,9 +298,9 @@
                     <div class="flex items-center justify-between text-[11px] text-gray-300 pb-1.5 border-b border-white/10">
                         <span class="font-semibold text-sky-300"><i class="fa-solid fa-list-ul mr-1"></i>선택 (<span id="selectedCountBadge">0</span>/<span id="listTotalCount">0</span>)</span>
                         <div class="flex items-center gap-1">
-                            <button onclick="selectAllTracks(true)" class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/25 hover:bg-sky-500/40 text-sky-200 font-medium">전체선택</button>
-                            <button onclick="selectAllTracks(false)" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-gray-300 font-medium">전체해제</button>
-                            <button onclick="togglePlaylistView(false)" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/30 hover:bg-rose-500/50 text-white font-medium">닫기</button>
+                            <button type="button" onclick="selectAllTracks(true)" class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/25 hover:bg-sky-500/40 text-sky-200 font-medium">전체선택</button>
+                            <button type="button" onclick="selectAllTracks(false)" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-gray-300 font-medium">전체해제</button>
+                            <button type="button" onclick="togglePlaylistView(false)" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/30 hover:bg-rose-500/50 text-white font-medium">닫기</button>
                         </div>
                     </div>
                     <div id="trackListContainer" class="flex-1 overflow-y-auto lcd-scroll divide-y divide-white/5 mt-1 pr-1">
@@ -302,43 +309,47 @@
                 </div>
 
                 <!-- 뷰 3: 볼륨 오버레이 ('VOL' 버튼 터치 시 표시) -->
-                <div id="volumeOverlay" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-5 gap-3">
+                <div id="volumeOverlay" class="hidden absolute inset-0 bg-black/95 backdrop-blur-sm z-40 flex flex-col items-center justify-center p-5 gap-3">
                     <i class="fa-solid fa-volume-high text-2xl text-rose-500"></i>
                     <p class="font-lcd text-xs text-gray-300">MASTER VOLUME</p>
                     <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" class="w-4/5 accent-[#ff3b30] cursor-pointer">
                     <span id="volumePercentText" class="font-lcd text-sm font-bold text-white">85%</span>
-                    <button onclick="toggleVolumeOverlay(false)" class="mt-1 px-3 py-1 rounded-full bg-white/10 text-[11px] text-gray-200 hover:bg-white/20">확인</button>
+                    <button type="button" onclick="toggleVolumeOverlay(false)" class="mt-1 px-5 py-1.5 rounded-full bg-white/20 text-xs font-semibold text-white hover:bg-white/30 cursor-pointer">확인</button>
                 </div>
 
             </div>
 
-            <!-- 하단 원형 클릭휠 컨트롤러 -->
+            <!-- 하단 원형 클릭휠 컨트롤러 (CSS Grid 3x3 배치로 버튼 간 영역 겹침 원천 차단) -->
             <div class="flex items-center justify-center py-0.5">
-                <div class="click-wheel w-48 h-48 rounded-full relative flex items-center justify-center">
+                <div class="click-wheel w-48 h-48 rounded-full grid grid-cols-3 grid-rows-3 place-items-center p-1.5">
+                    <div></div>
                     <!-- 상단: M (플레이리스트 전환) -->
-                    <button id="btnMenu" class="wheel-action absolute top-3.5 left-1/2 -translate-x-1/2 w-12 h-9 flex items-center justify-center font-lcd font-bold text-sm tracking-wider" title="플레이리스트 열기/닫기">
+                    <button id="btnMenu" type="button" onclick="handleWheelMenu(event)" class="wheel-action w-full h-full flex items-center justify-center font-lcd font-bold text-sm tracking-wider" title="플레이리스트 열기/닫기">
                         M
                     </button>
+                    <div></div>
 
                     <!-- 좌측: 이전 곡 -->
-                    <button id="btnPrev" class="wheel-action absolute left-3.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-base" title="이전 곡">
+                    <button id="btnPrev" type="button" onclick="handleWheelPrev(event)" class="wheel-action w-full h-full flex items-center justify-center text-base" title="이전 곡">
                         <i class="fa-solid fa-backward-step"></i>
                     </button>
 
+                    <!-- 중앙: 재생 / 일시정지 원형 버튼 -->
+                    <button id="btnPlayPause" type="button" onclick="handleWheelPlay(event)" class="wheel-center-btn w-[68px] h-[68px] rounded-full flex items-center justify-center text-xl cursor-pointer" title="재생 / 일시정지">
+                        <i id="centerPlayIcon" class="fa-solid fa-play ml-0.5"></i>
+                    </button>
+
                     <!-- 우측: 다음 곡 -->
-                    <button id="btnNext" class="wheel-action absolute right-3.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-base" title="다음 곡">
+                    <button id="btnNext" type="button" onclick="handleWheelNext(event)" class="wheel-action w-full h-full flex items-center justify-center text-base" title="다음 곡">
                         <i class="fa-solid fa-forward-step"></i>
                     </button>
 
+                    <div></div>
                     <!-- 하단: VOL (볼륨 조절) -->
-                    <button id="btnVol" class="wheel-action absolute bottom-3.5 left-1/2 -translate-x-1/2 w-12 h-9 flex items-center justify-center font-lcd font-bold text-xs tracking-wider" title="음량 조절">
+                    <button id="btnVol" type="button" onclick="handleWheelVol(event)" class="wheel-action w-full h-full flex items-center justify-center font-lcd font-bold text-xs tracking-wider" title="음량 조절">
                         VOL
                     </button>
-
-                    <!-- 중앙: 재생 / 일시정지 원형 버튼 -->
-                    <button id="btnPlayPause" class="wheel-center-btn w-20 h-20 rounded-full flex items-center justify-center text-xl" title="재생 / 일시정지">
-                        <i id="centerPlayIcon" class="fa-solid fa-play ml-0.5"></i>
-                    </button>
+                    <div></div>
                 </div>
             </div>
 
@@ -346,30 +357,30 @@
             <div class="flex flex-col gap-2 pt-1.5 border-t border-gray-500/20">
                 <div class="flex items-center justify-between gap-1.5">
                     <!-- 플레이리스트 바로보기 버튼 -->
-                    <button id="toggleListBtn" onclick="togglePlaylistView()" class="flex-1 py-2.5 px-2.5 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 shadow-sm" style="background: var(--card-surface); border-color: var(--card-border);">
+                    <button id="toggleListBtn" type="button" onclick="togglePlaylistView()" class="flex-1 py-2.5 px-2.5 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 shadow-sm" style="background: var(--card-surface); border-color: var(--card-border);">
                         <i class="fa-solid fa-list-ul text-emerald-400"></i>
                         <span>플레이리스트 (<span id="btnTrackCount">0</span>)</span>
                     </button>
 
                     <!-- 관련 사이트 이동 버튼 -->
-                    <button onclick="openSitesModal()" class="py-2.5 px-3 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 shadow-sm shrink-0" style="background: var(--card-surface); border-color: var(--card-border);">
+                    <button type="button" onclick="openSitesModal()" class="py-2.5 px-3 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 shadow-sm shrink-0" style="background: var(--card-surface); border-color: var(--card-border);">
                         <i class="fa-solid fa-compass text-sky-400"></i>
                         <span>관련 사이트</span>
                     </button>
 
                     <!-- 관리자 잠금 해제 아이콘 버튼 -->
-                    <button id="unlockUploadBtn" onclick="openPasswordModal()" class="w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 transition active:scale-95" style="background: var(--card-surface); border-color: var(--card-border);" title="관리자 인증">
+                    <button id="unlockUploadBtn" type="button" onclick="openPasswordModal()" class="w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 transition active:scale-95" style="background: var(--card-surface); border-color: var(--card-border);" title="관리자 인증">
                         <i class="fa-solid fa-lock text-amber-400 text-xs"></i>
                     </button>
 
                     <!-- 수동 새로고침(실시간 데이터 동기화) 버튼 -->
-                    <button onclick="syncAllFromSheet(true)" class="w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 transition active:scale-95" style="background: var(--card-surface); border-color: var(--card-border);" title="최신 데이터 불러오기">
+                    <button type="button" onclick="syncAllFromSheet(true)" class="w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 transition active:scale-95" style="background: var(--card-surface); border-color: var(--card-border);" title="최신 데이터 불러오기">
                         <i class="fa-solid fa-rotate text-xs opacity-75"></i>
                     </button>
                 </div>
 
                 <!-- 음원 업로드 버튼 (설정 비밀번호 인증 완료 전까지는 완전히 숨김) -->
-                <button id="realUploadBtn" onclick="openUploadModal()" class="hidden w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white text-xs font-bold shadow-lg flex items-center justify-center gap-1.5 transition active:scale-95">
+                <button id="realUploadBtn" type="button" onclick="openUploadModal()" class="hidden w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white text-xs font-bold shadow-lg flex items-center justify-center gap-1.5 transition active:scale-95">
                     <i class="fa-solid fa-cloud-arrow-up"></i>
                     <span>새 음원 업로드</span>
                 </button>
@@ -396,7 +407,7 @@
                     <i class="fa-solid fa-key text-amber-400"></i>
                     관리자 인증 확인
                 </h2>
-                <button onclick="closePasswordModal()" class="opacity-60 hover:opacity-100 p-1">
+                <button type="button" onclick="closePasswordModal()" class="opacity-60 hover:opacity-100 p-1">
                     <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
@@ -421,7 +432,7 @@
                     <i class="fa-solid fa-music text-rose-500"></i>
                     새 음원 업로드
                 </h2>
-                <button onclick="closeUploadModal()" class="opacity-60 hover:opacity-100 p-1">
+                <button type="button" onclick="closeUploadModal()" class="opacity-60 hover:opacity-100 p-1">
                     <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
@@ -477,7 +488,7 @@
                     <i class="fa-solid fa-compass text-sky-400"></i>
                     추천 및 관련 사이트
                 </h2>
-                <button onclick="closeSitesModal()" class="opacity-60 hover:opacity-100 p-1">
+                <button type="button" onclick="closeSitesModal()" class="opacity-60 hover:opacity-100 p-1">
                     <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
@@ -548,12 +559,46 @@
         const volumeSlider = document.getElementById('volumeSlider');
         const volumePercentText = document.getElementById('volumePercentText');
 
-        // 클릭휠 및 볼륨 이벤트 바인딩
-        document.getElementById('btnMenu').addEventListener('click', () => togglePlaylistView());
-        document.getElementById('btnPrev').addEventListener('click', () => loadTrack(state.currentIndex - 1, true));
-        document.getElementById('btnNext').addEventListener('click', () => loadTrack(state.currentIndex + 1, true));
-        document.getElementById('btnVol').addEventListener('click', () => toggleVolumeOverlay());
-        document.getElementById('btnPlayPause').addEventListener('click', () => togglePlayPause());
+        // 클릭휠 중복 터치 방지 디바운스
+        let lastWheelActionTime = 0;
+        function canTriggerWheel() {
+            const now = Date.now();
+            if (now - lastWheelActionTime < 220) return false;
+            lastWheelActionTime = now;
+            return true;
+        }
+
+        // 클릭휠 핸들러 함수 (M, 이전곡, 다음곡, VOL, 중앙 재생)
+        function handleWheelMenu(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            if (!canTriggerWheel()) return;
+            toggleVolumeOverlay(false);
+            togglePlaylistView();
+        }
+
+        function handleWheelPrev(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            if (!canTriggerWheel()) return;
+            loadTrack(state.currentIndex - 1, true);
+        }
+
+        function handleWheelNext(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            if (!canTriggerWheel()) return;
+            loadTrack(state.currentIndex + 1, true);
+        }
+
+        function handleWheelVol(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            if (!canTriggerWheel()) return;
+            toggleVolumeOverlay();
+        }
+
+        function handleWheelPlay(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            if (!canTriggerWheel()) return;
+            togglePlayPause();
+        }
 
         volumeSlider.addEventListener('input', (e) => {
             const val = parseFloat(e.target.value);
@@ -577,7 +622,8 @@
         }
 
         function toggleVolumeOverlay(forceState) {
-            const nextOpen = typeof forceState === 'boolean' ? forceState : volumeOverlay.classList.contains('hidden');
+            const isCurrentlyHidden = volumeOverlay.classList.contains('hidden');
+            const nextOpen = typeof forceState === 'boolean' ? forceState : isCurrentlyHidden;
             if (nextOpen) {
                 volumeOverlay.classList.remove('hidden');
             } else {
@@ -643,7 +689,6 @@
                 if (Array.isArray(savedSelected)) {
                     state.selectedIds = savedSelected;
                 } else {
-                    // 기본 설정: 모든 음원을 플레이리스트에 자동 포함
                     state.selectedIds = state.allTracks.map(t => t.id);
                 }
             } catch (e) {
@@ -855,6 +900,7 @@
             const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
             audio.currentTime = ratio * audio.duration;
         });
+
         // 전체선택 / 전체해제 / 개별선택 핸들러
         function selectAllTracks(selectAll) {
             if (selectAll) {
@@ -942,11 +988,9 @@
                     </div>
                 `;
 
-                // 체크박스 클릭: 개별 선택 / 해제
                 const checkBtn = row.querySelector('.track-check-btn');
                 checkBtn.addEventListener('click', (e) => toggleTrackSelection(track.id, e));
 
-                // 행 본문 클릭: 플레이리스트에 자동 포함시키며 즉시 재생
                 row.addEventListener('click', () => {
                     if (!state.selectedIds.includes(track.id)) {
                         state.selectedIds.push(track.id);
@@ -1194,10 +1238,8 @@
                         }));
 
                         if (!hadCustomSelection || (state.selectedIds.length === 0 && state.allTracks.length > 0)) {
-                            // 최초 로드 시 또는 선택 목록이 비어있을 경우 전체 음원을 기본으로 자동 추가
                             state.selectedIds = state.allTracks.map(t => t.id);
                         } else {
-                            // 기존 사용자 선택 유지 + 새로 추가된 음원은 자동 포함, 삭제된 음원은 정리
                             const validIds = new Set(state.allTracks.map(t => t.id));
                             state.selectedIds = state.selectedIds.filter(id => validIds.has(id));
                             state.allTracks.forEach(t => {
